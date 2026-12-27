@@ -9,6 +9,12 @@ on:
         required: true
         default: true
 
+      publish_api:
+        description: Sign and publish the developer API to Maven Central
+        type: boolean
+        required: true
+        default: false
+
 permissions:
   contents: read
 
@@ -116,10 +122,113 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  maven-central:
+    name: Publish Maven Central API
+    needs: build
+    if: ${{ inputs.publish_api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    environment:
+      name: maven-central
+      url: https://central.sonatype.com/artifact/io.github.spacemex/libreeconomy-api
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Grant Gradle Execute Permission
+        run: chmod +x gradlew
+
+      - name: Check Existing Maven Version
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          URL="https://repo.maven.apache.org/maven2/io/github/spacemex/libreeconomy-api/$VERSION/libreeconomy-api-$VERSION.pom"
+
+          STATUS=$(curl --silent --show-error \
+            --location \
+            --retry 2 \
+            --output /dev/null \
+            --write-out "%{http_code}" \
+            "$URL")
+
+          case "$STATUS" in
+            200)
+              echo "::error::Maven Central version $VERSION already exists."
+              exit 1
+              ;;
+            404)
+              echo "Version $VERSION is not publicly available."
+              ;;
+            *)
+              echo "::error::Unable to verify Maven Central version. HTTP $STATUS"
+              exit 1
+              ;;
+          esac
+
+      - name: Sign and Publish API
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [[ "$DRY_RUN" == "true" ]]; then
+            echo "Testing signed local publication."
+
+            ./gradlew :api:publishToMavenLocal \
+              --no-configuration-cache \
+              --no-daemon
+          else
+            echo "Uploading signed API to Maven Central."
+
+            ./gradlew :api:publishToMavenCentral \
+              --no-configuration-cache \
+              --no-daemon
+          fi
+
+      - name: Verify Local Signatures
+        if: ${{ inputs.dry_run }}
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          DIRECTORY="$HOME/.m2/repository/io/github/spacemex/libreeconomy-api/$VERSION"
+          PREFIX="libreeconomy-api-$VERSION"
+
+          test -s "$DIRECTORY/$PREFIX.jar.asc"
+          test -s "$DIRECTORY/$PREFIX-sources.jar.asc"
+          test -s "$DIRECTORY/$PREFIX-javadoc.jar.asc"
+          test -s "$DIRECTORY/$PREFIX.pom.asc"
+
+          echo "All required signature files exist."
+
   github-release:
     name: Create GitHub Release
-    needs: build
-    if: ${{ !inputs.dry_run }}
+    needs: [build, maven-central]
+    if: |
+      !cancelled() &&
+      !inputs.dry_run &&
+      needs.build.result == 'success' && (needs.maven-central.result == 'success' || needs.maven-central.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
