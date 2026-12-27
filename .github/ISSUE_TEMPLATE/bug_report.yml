@@ -1,0 +1,178 @@
+name: Bug Report
+description: Report an issue with LibreEconomy.
+title: "[Bug]: "
+labels: [ "bug" ]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve LibreEconomy!
+
+        Please provide as much relevant information as possible.
+
+        Security vulnerabilities, currency duplication exploits,
+        and permission bypasses should be reported privately
+        according to our [Security Policy](https://github.com/spacemex/LibreEconomy/security/policy).
+
+        Never include database credentials, authentication tokens,
+        or sensitive player information.
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: LibreEconomy Version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft Version
+      placeholder: "26.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: server-platform
+    attributes:
+      label: Server Platform
+      options:
+        - Spigot
+        - Paper
+        - Purpur
+        - Folia
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: server-build
+    attributes:
+      label: Server Build
+      description: Provide the output of the /version command.
+    validations:
+      required: true
+
+  - type: input
+    id: java-version
+    attributes:
+      label: Java Version
+      placeholder: "25.0.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database Backend
+      options:
+        - SQLite
+        - MySQL
+        - MariaDB
+        - Unknown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: affected-component
+    attributes:
+      label: Affected Component
+      multiple: true
+      options:
+        - Core Economy
+        - Personal Banking
+        - Checking and Overdrafts
+        - Savings and Interest
+        - Player Payments
+        - Payment Preferences
+        - Transaction History
+        - Banking GUI
+        - Commands
+        - Permissions
+        - Database Storage
+        - Native Developer API
+        - Vault Integration
+        - PlaceholderAPI Integration
+        - Configuration
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: integrations
+    attributes:
+      label: Relevant Plugins and Integrations
+      description: Include plugin versions where applicable.
+      placeholder: "Vault, PlaceholderAPI, permission plugins, etc."
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clearly describe the problem you encountered.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Describe how the issue can be reproduced.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should have happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      description: Include relevant errors and stack traces. Remove sensitive information.
+      render: text
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Relevant Configuration
+      description: Include only relevant settings. Remove credentials and sensitive information.
+      render: yaml
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Include screenshots or other relevant information.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before Submitting
+      options:
+        - label: I have searched for existing issues.
+          required: true
+        - label: I have reviewed the relevant documentation.
+          required: true
+        - label: I have removed sensitive information from my report.
+          required: true
+        - label: This report does not publicly disclose an unresolved security vulnerability.
+          required: true

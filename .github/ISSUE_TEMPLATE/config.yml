@@ -1,0 +1,26 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation
+    url: https://github.com/spacemex/LibreEconomy/tree/master/docs
+    about: Read the administrator and developer documentation.
+
+  - name: Developer API
+    url: https://github.com/spacemex/LibreEconomy/blob/master/docs/api/GETTING_STARTED.md
+    about: Learn how to integrate LibreEconomy into your plugin.
+
+  - name: Security Vulnerability
+    url: https://github.com/spacemex/LibreEconomy/security/policy
+    about: Learn how to report security vulnerabilities privately.
+
+  - name: CurseForge
+    url: https://www.curseforge.com/minecraft/bukkit-plugins/libre-economy
+    about: Download LibreEconomy from CurseForge.
+
+  - name: Modrinth
+    url: https://modrinth.com/project/libre-economy
+    about: Download LibreEconomy from Modrinth.
+
+  - name: Spigot
+    url: https://www.spigotmc.org/resources/libreeconomy.142085/
+    about: Download LibreEconomy from Spigot

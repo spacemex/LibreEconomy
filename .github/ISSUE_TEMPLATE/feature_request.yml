@@ -1,0 +1,86 @@
+name: Feature Request
+description: Suggest a new feature or improvement for LibreEconomy.
+title: "[Feature]: "
+labels: [ "enhancement" ]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting improvements to LibreEconomy!
+
+        Please explain your proposed feature and how it would
+        benefit server administrators, players, or developers.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feature Category
+      options:
+        - Core Economy
+        - Personal Banking
+        - Player Payments
+        - Banking GUI
+        - Commands
+        - Permissions
+        - Database Storage
+        - Developer API
+        - Integrations
+        - Configuration
+        - Performance
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Limitation
+      description: What existing problem or limitation would this feature address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the functionality you would like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case
+      description: Explain how administrators, players, or developers would use this feature.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Describe any existing workarounds or alternative solutions.
+
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Implementation Suggestions
+      description: Optional API, configuration, command, or implementation suggestions.
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Include screenshots, examples, or other relevant information.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before Submitting
+      options:
+        - label: I have searched for existing feature requests.
+          required: true
+        - label: I have checked whether this functionality already exists.
+          required: true
