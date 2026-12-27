@@ -9,8 +9,15 @@ import java.util.UUID;
 /**
  * Immutable snapshot of a player's payment preferences.
  *
- * @param acceptsPayments saved incoming payment preference
- * @param ignoredPlayers  players involved in blocked payments
+ * <p>Incoming payment acceptance and ignored-player relationships
+ * are subject to the server's configured payment policy.</p>
+ *
+ * <p>The payment account represents the source account resolved
+ * against the current policy, rather than necessarily the player's
+ * explicitly saved selection.</p>
+ *
+ * @param acceptsPayments stored or default incoming payment preference
+ * @param ignoredPlayers  players on the account owner's ignore list
  * @param paymentAccount  effective source account for payments
  */
 public record PaymentPreferences(boolean acceptsPayments, List<UUID> ignoredPlayers, AccountType paymentAccount) {

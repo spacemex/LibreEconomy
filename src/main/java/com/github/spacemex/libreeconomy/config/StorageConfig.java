@@ -12,6 +12,15 @@ import java.util.Objects;
  *
  * <p>Remote connection settings are ignored when
  * SQLite is selected.</p>
+ *
+ * <p>Instances may contain sensitive database credentials
+ * and should not be exposed through public interfaces.</p>
+ *
+ * @param type     the configured database backend
+ * @param url      the remote JDBC connection URL
+ * @param username the remote database username
+ * @param password the remote database password
+ * @param poolSize the maximum number of pooled connections
  */
 public record StorageConfig(DatabaseType type, String url, String username, String password, int poolSize) {
 
@@ -27,6 +36,16 @@ public record StorageConfig(DatabaseType type, String url, String username, Stri
         }
     }
 
+    /**
+     * Loads database connection settings from the plugin configuration.
+     *
+     * <p>SQLite uses a single pooled connection. Remote databases
+     * use the configured pool size, with a minimum of one connection.</p>
+     *
+     * @param config the plugin configuration
+     * @return the validated storage configuration
+     * @throws IllegalArgumentException if storage settings are invalid
+     */
     public static StorageConfig load(FileConfiguration config) {
         DatabaseType type;
 
@@ -44,8 +63,10 @@ public record StorageConfig(DatabaseType type, String url, String username, Stri
     }
 
     /**
-     * Prevents connection credentials from being
-     * accidentally exposed in diagnostic logs.
+     * Returns a diagnostic representation that excludes
+     * connection URLs and database credentials.
+     *
+     * @return a credential-free configuration summary
      */
     @Override
     public @NonNull String toString() {

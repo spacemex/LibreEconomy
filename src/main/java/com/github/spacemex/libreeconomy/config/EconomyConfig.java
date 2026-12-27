@@ -61,6 +61,12 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
                 loadSavingsPolicy(config, savingsEnabled), loadPaymentPolicy(config, checkingEnabled, savingsEnabled));
     }
 
+    /**
+     * Loads checking account rules from the economy configuration.
+     *
+     * <p>Disabling checking accounts also disables overdraft
+     * borrowing and automatic wallet debt collection.</p>
+     */
     private static CheckingPolicy loadCheckingPolicy(FileConfiguration config, boolean enabled) {
         String path = "Economy.Banking.Checking.";
 
@@ -68,6 +74,14 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
                 readMoney(config, path + "overdraft-fee", "100.00"), enabled && config.getBoolean(path + "attempt-auto-collect", true));
     }
 
+    /**
+     * Loads savings interest rules from the economy configuration.
+     *
+     * <p>The configured interest interval is expressed in nominal
+     * server ticks and converted to elapsed seconds, rounded upward.</p>
+     *
+     * <p>Disabling savings accounts also disables interest payments.</p>
+     */
     private static SavingsPolicy loadSavingsPolicy(FileConfiguration config, boolean enabled) {
         String path = "Economy.Banking.Savings.";
 
@@ -86,6 +100,13 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
                 config.getBoolean(path + "disallow-with-debt", true));
     }
 
+    /**
+     * Loads voluntary player payment rules.
+     *
+     * <p>The available payment account types are derived from
+     * the configured availability of checking and savings accounts.
+     * Wallet accounts are always enabled.</p>
+     */
     private static PaymentPolicy loadPaymentPolicy(FileConfiguration config, boolean checkingEnabled, boolean savingsEnabled) {
         String path = "Economy.Payments.";
 
@@ -106,6 +127,12 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
                 readAccountType(config, path + "default-payment-account", AccountType.WALLET), enabledAccounts);
     }
 
+    /**
+     * Reads a decimal configuration value without converting
+     * through floating-point arithmetic in this method.
+     *
+     * @throws IllegalArgumentException if the value cannot be parsed
+     */
     private static BigDecimal readDecimal(FileConfiguration config, String path, String defaultValue) {
         try {
             return new BigDecimal(config.getString(path, defaultValue).trim());
@@ -114,6 +141,13 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
         }
     }
 
+    /**
+     * Reads a non-negative monetary configuration value
+     * and converts it from major to minor currency units.
+     *
+     * @throws IllegalArgumentException if the value is invalid,
+     *                                  negative, or exceeds monetary limits
+     */
     private static long readMoney(FileConfiguration config, String path, String defaultValue) {
         BigDecimal value = readDecimal(config, path, defaultValue);
 
@@ -142,6 +176,12 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
         return toMinor(value, path);
     }
 
+    /**
+     * Converts a decimal monetary value into minor currency units.
+     *
+     * <p>Conversion failures include the configuration path
+     * to assist with diagnosing invalid settings.</p>
+     */
     private static long toMinor(BigDecimal value, String path) {
         try {
             return Money.toMinor(value);
@@ -150,6 +190,12 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
         }
     }
 
+    /**
+     * Reads an account type using case-insensitive enum matching.
+     *
+     * @throws IllegalArgumentException if the configured account type
+     *                                  is not recognized
+     */
     private static AccountType readAccountType(FileConfiguration config, String path, AccountType defaultValue) {
         try {
             return AccountType.valueOf(config.getString(path, defaultValue.name()).trim().toUpperCase(Locale.ROOT));
