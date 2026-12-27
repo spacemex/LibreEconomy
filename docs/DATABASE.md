@@ -132,6 +132,22 @@ SQLite always uses a single pooled connection.
 Increasing the remote connection pool size does not
 increase the number of asynchronous database workers.
 
+### Transaction Isolation
+
+MySQL and MariaDB connections explicitly use the
+REPEATABLE READ transaction isolation level.
+
+Financial mutations additionally acquire account locks
+before evaluating and modifying account balances.
+
+SQLite retains its native transaction isolation behavior.
+
+Database locking reduces concurrency conflicts but does
+not eliminate every possible deadlock or execution failure.
+
+Failed financial operations should not be automatically
+retried when their original commit outcome is uncertain.
+
 ## Asynchronous Execution
 
 LibreEconomy uses a dedicated single-threaded executor
