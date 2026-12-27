@@ -333,9 +333,6 @@ Required imports:
 import com.github.spacemex.libreeconomy.api.OfflineInterestPermission;
 import org.bukkit.plugin.ServicePriority;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 ```
 
 Register the service during plugin initialization:

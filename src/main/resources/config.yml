@@ -63,7 +63,8 @@ Economy:
     # Does not affect ordinary economy API transfers.
     enabled: true
     # Require payments to originate from checking accounts.
-    # Otherwise, payments originate from the player's wallet.
+    # When disabled, the payment source is determined by the
+    # player's permitted preference and default account policy.
     require-checking: false
     # Minimum amount permitted per payment.
     min-pay-amount: 0.01
