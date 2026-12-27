@@ -4,6 +4,7 @@
 [![License](https://img.shields.io/github/license/spacemex/LibreEconomy)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/spacemex/LibreEconomy)](https://github.com/spacemex/LibreEconomy/releases)
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
+[![Build](https://github.com/spacemex/LibreEconomy/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/spacemex/LibreEconomy/actions/workflows/build.yml)
 
 LibreEconomy is a standalone economy plugin for Minecraft servers,
 providing personal banking, configurable financial policies,
