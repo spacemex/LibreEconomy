@@ -161,12 +161,12 @@ public final class PlaceholderSnapshotCache implements AutoCloseable {
 
         boolean refresh = false;
 
-        long now = System.nanoTime();
-
         synchronized (entries) {
             if (closed) {
                 return null;
             }
+
+            long now = System.nanoTime();
 
             entry = entries.get(playerId);
 
@@ -227,19 +227,14 @@ public final class PlaceholderSnapshotCache implements AutoCloseable {
     }
 
     /**
-     * Submits an asynchronous refresh for a player cache entry.
+     * Asynchronously retrieves account and payment preference snapshots.
      *
-     * <p>Retrieves the account snapshot first. Payment preferences
-     * are requested only when an existing economy account is found.</p>
+     * <p>Account information remains available when payment preference
+     * retrieval fails. Preference-specific placeholders remain unavailable
+     * until a subsequent successful refresh.</p>
      *
-     * <p>Both normal completion and execution failures are delegated
-     * to the shared completion handler.</p>
-     *
-     * <p>Database submission occurs outside the synchronized
-     * cache lookup section.</p>
-     *
-     * @param playerId the player's unique identifier
-     * @param entry    the cache entry associated with the refresh
+     * @param playerId the player being refreshed
+     * @param entry    the corresponding cache entry
      */
     private void refresh(UUID playerId, Entry entry) {
         try {
@@ -248,9 +243,22 @@ public final class PlaceholderSnapshotCache implements AutoCloseable {
                     return CompletableFuture.completedFuture(new Snapshot(account, Optional.empty()));
                 }
 
-                return payments.getPreferencesAsync(playerId).thenApply(preferences -> new Snapshot(account, preferences));
-            }).whenComplete((snapshot, error) -> finish(playerId, entry, snapshot, error));
+                try {
+                    return payments.getPreferencesAsync(playerId).handle((preferences, error) -> {
+                        if (error != null) {
+                            logger.log(Level.WARNING, "Failed to refresh payment preferences for " + playerId, error);
 
+                            return new Snapshot(account, Optional.empty());
+                        }
+
+                        return new Snapshot(account, preferences);
+                    });
+                } catch (RuntimeException e) {
+                    logger.log(Level.WARNING, "Failed to retrieve payment preferences for " + playerId, e);
+
+                    return CompletableFuture.completedFuture(new Snapshot(account, Optional.empty()));
+                }
+            }).whenComplete((snapshot, error) -> finish(playerId, entry, snapshot, error));
         } catch (RuntimeException e) {
             finish(playerId, entry, null, e);
         }

@@ -211,7 +211,15 @@ public final class LibreEconomyExpansion extends PlaceholderExpansion {
         try {
             unregister();
         } finally {
-            cache.close();
+            closeCache();
         }
+    }
+
+    /**
+     * Releases the player snapshot cache without modifying
+     * PlaceholderAPI expansion registration.
+     */
+    void closeCache() {
+        cache.close();
     }
 }

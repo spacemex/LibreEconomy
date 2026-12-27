@@ -264,6 +264,20 @@ Payment Account: %libreeconomy_payment_account%
 The exact configuration format depends on the plugin
 displaying the placeholders.
 
+### Partial Refresh Failures
+
+Account balances and payment preferences are retrieved
+through separate asynchronous database operations.
+
+If account retrieval succeeds but payment preference
+retrieval fails, the account snapshot remains available.
+
+Payment preference placeholders return the configured
+unavailable value until a subsequent successful refresh.
+
+This behavior prevents payment preference retrieval
+failures from unnecessarily invalidating balance displays.
+
 ## Important Limitations
 
 Placeholder values are intended for display purposes.

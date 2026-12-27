@@ -73,12 +73,12 @@ compatibility with other plugins.
 
 ## Requirements
 
-| Requirement | Value |
-|-------------|-------|
-| Minecraft | 26.1 |
-| Server API | Spigot |
-| Java | 25 or newer |
-| Required plugins | None |
+| Requirement      | Value       |
+|------------------|-------------|
+| Minecraft        | 26.1        |
+| Server API       | Spigot      |
+| Java             | 25 or newer |
+| Required plugins | None        |
 
 LibreEconomy is compiled against the Spigot 26.1 API.
 
@@ -104,11 +104,11 @@ Vault and PlaceholderAPI are optional and may be installed separately.
 LibreEconomy generates its configuration files in the plugin
 data directory.
 
-| File | Purpose |
-|------|---------|
-| `config.yml` | Economy, banking, payments, storage, and integration settings |
-| `messages.yml` | Configurable messages and status labels |
-| `guis.yml` | Inventory layouts, items, buttons, and menu actions |
+| File           | Purpose                                                       |
+|----------------|---------------------------------------------------------------|
+| `config.yml`   | Economy, banking, payments, storage, and integration settings |
+| `messages.yml` | Configurable messages and status labels                       |
+| `guis.yml`     | Inventory layouts, items, buttons, and menu actions           |
 
 When SQLite is selected, the plugin also creates a
 `libre_economy.db` database file.
@@ -122,39 +122,39 @@ Restart the server after modifying configuration files.
 
 ### General Commands
 
-| Command | Description |
-|---------|-------------|
-| `/balance [player]` | View a wallet balance |
-| `/bank` | Open the personal banking interface |
-| `/bank balance` | View enabled account balances |
-| `/bank deposit <account> <amount>` | Deposit wallet funds into an account |
-| `/bank withdraw <account> <amount>` | Withdraw account funds into the wallet |
+| Command                                          | Description                              |
+|--------------------------------------------------|------------------------------------------|
+| `/balance [player]`                              | View a wallet balance                    |
+| `/bank`                                          | Open the personal banking interface      |
+| `/bank balance`                                  | View enabled account balances            |
+| `/bank deposit <account> <amount>`               | Deposit wallet funds into an account     |
+| `/bank withdraw <account> <amount>`              | Withdraw account funds into the wallet   |
 | `/bank transfer <source> <destination> <amount>` | Transfer funds between personal accounts |
-| `/bank history [account]` | View recent transaction history |
+| `/bank history [account]`                        | View recent transaction history          |
 
 ### Payment Commands
 
-| Command | Description |
-|---------|-------------|
-| `/pay <player> <amount>` | Send a player payment |
-| `/pay send <player> <amount>` | Explicit player payment |
-| `/pay toggle` | Toggle incoming payments |
-| `/pay ignore <player>` | Ignore payments involving a player |
-| `/pay unignore <player\|uuid>` | Remove a player from the ignore list |
-| `/pay ignored [page]` | View ignored players |
-| `/pay settings` | View payment preferences |
-| `/pay account [account]` | View or change the preferred payment account |
+| Command                        | Description                                  |
+|--------------------------------|----------------------------------------------|
+| `/pay <player> <amount>`       | Send a player payment                        |
+| `/pay send <player> <amount>`  | Explicit player payment                      |
+| `/pay toggle`                  | Toggle incoming payments                     |
+| `/pay ignore <player>`         | Ignore payments involving a player           |
+| `/pay unignore <player\|uuid>` | Remove a player from the ignore list         |
+| `/pay ignored [page]`          | View ignored players                         |
+| `/pay settings`                | View payment preferences                     |
+| `/pay account [account]`       | View or change the preferred payment account |
 
 ### Administrative Commands
 
-| Command | Description |
-|---------|-------------|
-| `/eco give <player> <amount>` | Deposit funds into a wallet |
-| `/eco take <player> <amount>` | Withdraw funds from a wallet |
-| `/eco set <player> <amount>` | Set an exact wallet balance |
-| `/eco reset <player>` | Reset a wallet to the starting balance |
-| `/eco debt <player>` | Inspect outstanding checking debt |
-| `/eco forgive <player> <amount>` | Forgive outstanding checking debt |
+| Command                          | Description                            |
+|----------------------------------|----------------------------------------|
+| `/eco give <player> <amount>`    | Deposit funds into a wallet            |
+| `/eco take <player> <amount>`    | Withdraw funds from a wallet           |
+| `/eco set <player> <amount>`     | Set an exact wallet balance            |
+| `/eco reset <player>`            | Reset a wallet to the starting balance |
+| `/eco debt <player>`             | Inspect outstanding checking debt      |
+| `/eco forgive <player> <amount>` | Forgive outstanding checking debt      |
 
 Command aliases:
 
@@ -164,16 +164,16 @@ Command aliases:
 
 ## Permissions
 
-| Permission | Default |
-|------------|---------|
-| `libre-economy.command.balance` | Everyone |
-| `libre-economy.command.balance.others` | Operator |
-| `libre-economy.command.bank` | Everyone |
-| `libre-economy.command.pay` | Everyone |
-| `libre-economy.command.pay.preferences` | Everyone |
-| `libre-economy.command.eco.*` | Operator |
-| `libre-economy.banking.savings.interest` | False |
-| `libre-economy.*` | Operator |
+| Permission                               | Default  |
+|------------------------------------------|----------|
+| `libre-economy.command.balance`          | Everyone |
+| `libre-economy.command.balance.others`   | Operator |
+| `libre-economy.command.bank`             | Everyone |
+| `libre-economy.command.pay`              | Everyone |
+| `libre-economy.command.pay.preferences`  | Everyone |
+| `libre-economy.command.eco.*`            | Operator |
+| `libre-economy.banking.savings.interest` | False    |
+| `libre-economy.*`                        | Operator |
 
 Administrative commands also have individual permission nodes
 under `libre-economy.command.eco`.
@@ -191,6 +191,17 @@ Vault named bank accounts are not implemented.
 If another economy provider is already registered, LibreEconomy
 does not replace it. Native economy functionality remains available.
 
+Vault deposits report the gross processed monetary amount
+and the resulting wallet balance.
+
+Automatic checking debt recovery may reduce the net
+increase in the player's wallet.
+
+Vault operations are synchronous and use double-based
+monetary values. Developers requiring asynchronous
+execution or exact minor-unit arithmetic should use
+LibreEconomy's native API.
+
 ## PlaceholderAPI
 
 LibreEconomy includes an internal PlaceholderAPI expansion using
@@ -198,16 +209,16 @@ the `libreeconomy` identifier.
 
 Example placeholders:
 
-| Placeholder | Description |
-|-------------|-------------|
-| `%libreeconomy_balance%` | Raw wallet balance |
-| `%libreeconomy_balance_formatted%` | Formatted wallet balance |
-| `%libreeconomy_checking%` | Checking balance |
-| `%libreeconomy_savings%` | Savings balance |
-| `%libreeconomy_debt%` | Outstanding checking debt |
-| `%libreeconomy_net_worth%` | Combined account balances |
-| `%libreeconomy_payment_account%` | Effective payment account |
-| `%libreeconomy_accepts_payments%` | Incoming payment preference |
+| Placeholder                        | Description                 |
+|------------------------------------|-----------------------------|
+| `%libreeconomy_balance%`           | Raw wallet balance          |
+| `%libreeconomy_balance_formatted%` | Formatted wallet balance    |
+| `%libreeconomy_checking%`          | Checking balance            |
+| `%libreeconomy_savings%`           | Savings balance             |
+| `%libreeconomy_debt%`              | Outstanding checking debt   |
+| `%libreeconomy_net_worth%`         | Combined account balances   |
+| `%libreeconomy_payment_account%`   | Effective payment account   |
+| `%libreeconomy_accepts_payments%`  | Incoming payment preference |
 
 Player-specific placeholders use asynchronously refreshed
 snapshots and may temporarily display the configured unavailable
@@ -238,10 +249,10 @@ represented as signed Java `long` values.
 
 | Major units | Minor units |
 |-------------|-------------|
-| 0.01 | 1L |
-| 1.00 | 100L |
-| 10.50 | 1050L |
-| 500.00 | 50000L |
+| 0.01        | 1L          |
+| 1.00        | 100L        |
+| 10.50       | 1050L       |
+| 500.00      | 50000L      |
 
 The `Money` utility provides conversion methods:
 

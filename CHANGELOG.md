@@ -122,3 +122,9 @@ All notable changes to LibreEconomy will be documented in this file.
 - Improved permission validation when reopening banking menus.
 - Revalidated permissions before displaying asynchronous
   read-only command results.
+- Improved PlaceholderAPI cleanup after unsuccessful
+  expansion registration.
+- Preserved account snapshots when payment preference
+  retrieval fails.
+- Improved timestamp consistency during concurrent
+  placeholder cache requests.
