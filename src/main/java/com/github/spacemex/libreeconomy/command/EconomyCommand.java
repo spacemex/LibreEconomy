@@ -118,9 +118,8 @@ public final class EconomyCommand implements TabExecutor {
                 }
 
                 long checking = account.get().checkingBalance();
-                long debt = checking < 0 ? Math.negateExact(checking) : 0L;
 
-                context.messages.send(sender, "admin.debt", "player", target.name(), "amount", context.currency.format(debt));
+                context.messages.send(sender, "admin.debt", "player", target.name(), "amount", context.currency.formatDebt(checking));
             });
 
             return true;

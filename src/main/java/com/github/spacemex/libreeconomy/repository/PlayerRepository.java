@@ -899,7 +899,7 @@ public final class PlayerRepository {
             return walletBalance;
         }
 
-        long debt = Math.negateExact(checkingBalance);
+        long debt = checkingBalance == Long.MIN_VALUE ? Long.MAX_VALUE : -checkingBalance;
         long collection = Math.min(debt, Math.min(walletBalance, incomingAmount));
 
         if (collection <= 0L) {
@@ -912,7 +912,9 @@ public final class PlayerRepository {
         writeBalance(connection, playerId, AccountType.WALLET, walletBalance, walletAfter);
         writeBalance(connection, playerId, AccountType.CHECKING, checkingBalance, checkingAfter);
 
-        var transaction = EconomyTransaction.create(TransactionType.DEBT_RECOVERY, collection, new EconomyTransaction.AccountChange(playerId, AccountType.WALLET, walletBalance, walletAfter), new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, checkingBalance, checkingAfter),
+        var transaction = EconomyTransaction.create(TransactionType.DEBT_RECOVERY, collection,
+                new EconomyTransaction.AccountChange(playerId, AccountType.WALLET, walletBalance, walletAfter),
+                new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, checkingBalance, checkingAfter),
                 TransactionContext.system("Automatic debt recovery for transaction " + parentTransaction));
 
         transactions.append(connection, transaction);
@@ -955,7 +957,7 @@ public final class PlayerRepository {
                 return EconomyResult.INSUFFICIENT_DEBT;
             }
 
-            long debt = Math.negateExact(before);
+            long debt = before == Long.MIN_VALUE ? Long.MAX_VALUE : -before;
 
             if (amount > debt) {
                 return EconomyResult.INSUFFICIENT_DEBT;
@@ -965,7 +967,9 @@ public final class PlayerRepository {
 
             writeBalance(c, playerId, AccountType.CHECKING, before, after);
 
-            recordChange(c, TransactionType.DEBT_FORGIVENESS, amount, new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, before, after), context);
+            recordChange(c, TransactionType.DEBT_FORGIVENESS, amount,
+                    new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, before, after),
+                    context);
 
             return EconomyResult.SUCCESS;
 

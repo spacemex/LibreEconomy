@@ -108,3 +108,7 @@ All notable changes to LibreEconomy will be documented in this file.
   complete exceptionally.
 - Prevented new synchronous database operations during shutdown.
 - Improved plugin cleanup following component shutdown failures.
+- Fixed automatic debt recovery for extreme negative checking balances.
+- Fixed administrative debt forgiveness overflow.
+- Fixed monetary overflow when displaying extreme checking debt.
+- Standardized debt formatting across administrative commands and banking menus.

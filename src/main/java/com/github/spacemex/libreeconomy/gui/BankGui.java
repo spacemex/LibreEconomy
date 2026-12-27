@@ -15,7 +15,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.IllegalPluginAccessException;
 
-import java.math.BigInteger;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -244,14 +243,12 @@ public final class BankGui implements Listener, AutoCloseable {
      */
     private Map<String, String> balances(PlayerAccount account) {
         Map<String, String> values = new HashMap<>();
+
         for (AccountType type : AccountType.values()) {
             values.put(type.name().toLowerCase(Locale.ROOT), enabled(type) ? currency.format(account.getBalance(type)) : messages.getRaw("gui.disabled"));
         }
 
-        var debt = BigInteger.valueOf(account.checkingBalance()).negate().max(BigInteger.ZERO);
-        var debtText = new java.math.BigDecimal(debt, 2).toPlainString();
-
-        values.put("debt", debt.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) <= 0 ? currency.format(debt.longValueExact()) : debtText);
+        values.put("debt", currency.formatDebt(account.checkingBalance()));
 
         return values;
     }
