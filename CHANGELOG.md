@@ -102,3 +102,9 @@ All notable changes to LibreEconomy will be documented in this file.
 
 - Payment account selection respects enabled account types.
 - Corrected independent Vault and PlaceholderAPI configuration checks.
+- Fixed unresolved futures for queued database operations
+  abandoned during forced executor shutdown.
+- Changed rejected asynchronous database submissions to
+  complete exceptionally.
+- Prevented new synchronous database operations during shutdown.
+- Improved plugin cleanup following component shutdown failures.

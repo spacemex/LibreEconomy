@@ -582,6 +582,16 @@ is requested.
 Always stop the server gracefully to reduce the risk
 of interrupted operations.
 
+New database operations are rejected after shutdown begins.
+
+Asynchronous submissions rejected by the executor complete
+exceptionally. Operations removed from the executor before
+execution during forced shutdown also complete exceptionally.
+
+Running database operations are not automatically reported
+as failed merely because interruption has been requested.
+Their final transaction outcome depends on database execution.
+
 ## Related Documentation
 
 - [Installation](INSTALLATION.md)
