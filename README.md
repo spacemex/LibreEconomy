@@ -300,6 +300,15 @@ Generated documentation is available at:
 
 `build/docs/javadoc/index.html`
 
+## Documentation
+
+### Server Administrators
+
+- [Installation Guide](docs/INSTALLATION.md)
+- [Configuration Reference](docs/CONFIGURATION.md)
+- [Command Reference](docs/COMMANDS.md)
+- [Permission Reference](docs/PERMISSIONS.md)
+
 ## Project Status
 
 LibreEconomy is being prepared for its initial public release.
