@@ -13,19 +13,70 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Handles administrative economy commands.
+ *
+ * <p>Supports wallet funding, withdrawals, balance assignment,
+ * balance resets, checking debt inspection, and debt forgiveness.</p>
+ *
+ * <p>Each subcommand requires its corresponding administrative
+ * permission. Commands may be executed by players or other
+ * authorized command senders.</p>
+ *
+ * <p>Monetary operations execute asynchronously and include
+ * administrative audit metadata identifying the initiator
+ * and requested action.</p>
+ *
+ * @see CommandContext
+ * @see TransactionContext
+ */
 public final class EconomyCommand implements TabExecutor {
 
+    /**
+     * Prefix used to construct individual administrative
+     * subcommand permission nodes.
+     */
     private static final String PERMISSION = "libre-economy.command.eco.";
 
+    /**
+     * Supported administrative economy actions.
+     */
     private static final List<String> SUBCOMMANDS = List.of("give", "take", "set", "reset", "debt", "forgive");
 
     private final CommandContext context;
 
-
+    /**
+     * Constructs the administrative economy command.
+     *
+     * @param context the shared command context
+     */
     public EconomyCommand(CommandContext context) {
         this.context = context;
     }
 
+    /**
+     * Processes an administrative economy operation.
+     *
+     * <p>Validates the requested subcommand and its permission
+     * before resolving the player target and monetary arguments.</p>
+     *
+     * <p>Give, take, set, and reset operations affect the wallet.
+     * Debt inspection and forgiveness operate on checking debt.</p>
+     *
+     * <p>Reset uses the configured starting wallet balance.
+     * Set permits a zero balance, while other amount-based
+     * operations require positive amounts.</p>
+     *
+     * <p>Successful monetary operations are recorded with
+     * administrative transaction metadata and logged to the
+     * server console.</p>
+     *
+     * @param sender  the command sender
+     * @param command the executed command
+     * @param label   the command label used by the sender
+     * @param args    the supplied command arguments
+     * @return true because command usage and errors are handled internally
+     */
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String[] args) {
         if (args.length < 2) {
@@ -124,6 +175,19 @@ public final class EconomyCommand implements TabExecutor {
         return true;
     }
 
+    /**
+     * Provides permission-filtered administrative command suggestions.
+     *
+     * <p>Suggests authorized subcommands for the first argument
+     * and matching online player names for the second argument
+     * when the selected action is permitted.</p>
+     *
+     * @param sender  the command sender
+     * @param command the command being completed
+     * @param alias   the command alias being used
+     * @param args    the partially entered arguments
+     * @return matching authorized suggestions
+     */
     @Override
     public List<String> onTabComplete(@NonNull CommandSender sender, @NonNull Command command, @NonNull String alias, String[] args) {
         if (args.length == 1) {

@@ -14,22 +14,72 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+/**
+ * Handles voluntary player payments and personal payment preferences.
+ *
+ * <p>Supports direct payments, incoming payment preferences,
+ * ignored-player management, and payment account selection.</p>
+ *
+ * <p>Payment preference commands require an additional permission
+ * beyond the base payment command permission.</p>
+ *
+ * <p>Monetary operations and persistent preference changes are
+ * delegated to {@link PaymentService} for asynchronous execution.</p>
+ *
+ * @see CommandContext
+ * @see PaymentService
+ */
 public final class PayCommand implements TabExecutor {
 
+    /**
+     * Additional permission required to inspect and modify
+     * personal payment preferences.
+     */
     private static final String PREFERENCES_PERMISSION = "libre-economy.command.pay.preferences";
 
+    /**
+     * Subcommands requiring the payment preferences permission.
+     *
+     * <p>These names are reserved during command routing.
+     * Players whose names conflict with a reserved subcommand
+     * can be targeted using the explicit send subcommand.</p>
+     */
     private static final List<String> PREFERENCE_COMMANDS = List.of("toggle", "ignore", "unignore", "ignored", "settings", "account");
 
+    /**
+     * Maximum number of ignored-player entries displayed per page.
+     */
     private static final int PAGE_SIZE = 10;
 
     private final CommandContext context;
     private final PaymentService payments;
 
+    /**
+     * Constructs the player payment command.
+     *
+     * @param context  the shared command context
+     * @param payments the player payment service
+     */
     public PayCommand(CommandContext context, PaymentService payments) {
         this.context = context;
         this.payments = payments;
     }
 
+    /**
+     * Routes player payment and payment preference commands.
+     *
+     * <p>Supports both direct player payments and the explicit
+     * send subcommand.</p>
+     *
+     * <p>Preference-related actions require the payment preferences
+     * permission. Non-player senders are rejected.</p>
+     *
+     * @param sender  the command sender
+     * @param command the executed command
+     * @param label   the command label used by the sender
+     * @param args    the supplied command arguments
+     * @return true because command usage and errors are handled internally
+     */
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         if (!(sender instanceof Player player)) {
@@ -104,6 +154,27 @@ public final class PayCommand implements TabExecutor {
         return true;
     }
 
+    /**
+     * Validates and submits a voluntary player payment.
+     *
+     * <p>Validates the monetary argument, resolves the recipient,
+     * and prevents payments to the sender's own account.</p>
+     *
+     * <p>Payment policy enforcement, effective source account
+     * selection, and monetary changes are handled by the payment
+     * service and underlying repository.</p>
+     *
+     * <p>Successful payments notify the sender and, when available
+     * on the local server, the recipient.</p>
+     *
+     * <p>Notifications display the requested gross payment amount,
+     * which may differ from the net wallet credit after automatic
+     * debt recovery.</p>
+     *
+     * @param player     the sending player
+     * @param targetName the recipient's player name
+     * @param input      the payment amount in major currency units
+     */
     private void pay(Player player, String targetName, String input) {
         long amount;
 
@@ -150,6 +221,16 @@ public final class PayCommand implements TabExecutor {
         });
     }
 
+    /**
+     * Reports an unsuccessful payment to the sending player.
+     *
+     * <p>Minimum and maximum payment violations include their
+     * configured monetary limits. Other failures use the standard
+     * economy result messages.</p>
+     *
+     * @param player the player receiving the failure message
+     * @param result the unsuccessful payment result
+     */
     private void sendPaymentFailure(Player player, EconomyResult result) {
         var policy = payments.getPolicy();
 
@@ -160,6 +241,14 @@ public final class PayCommand implements TabExecutor {
         }
     }
 
+    /**
+     * Toggles the player's incoming payment preference.
+     *
+     * <p>The new preference is persisted asynchronously.
+     * A confirmation is displayed only when the operation succeeds.</p>
+     *
+     * @param player the preference owner
+     */
     private void toggle(Player player) {
         context.complete(player, payments.togglePaymentsAsync(player.getUniqueId()), result -> {
             if (!result.isSuccess()) {
@@ -172,6 +261,19 @@ public final class PayCommand implements TabExecutor {
         });
     }
 
+    /**
+     * Adds or removes a player from the payment ignore list.
+     *
+     * <p>Targets are normally resolved using known player names.
+     * Removing an ignored player also supports direct UUID input,
+     * allowing entries to be removed when player names are unavailable.</p>
+     *
+     * <p>Players cannot add or remove themselves as ignore targets.</p>
+     *
+     * @param player     the ignore list owner
+     * @param targetName the target name, or UUID when removing an entry
+     * @param ignored    true to add the restriction, false to remove it
+     */
     private void setIgnored(Player player, String targetName, boolean ignored) {
         CommandContext.Target target = null;
         if (!ignored) {
@@ -211,6 +313,19 @@ public final class PayCommand implements TabExecutor {
         });
     }
 
+    /**
+     * Displays the player's current payment settings.
+     *
+     * <p>Combines persisted preferences with the server's payment
+     * policy to display effective incoming payment acceptance,
+     * ignore enforcement, ignored-player count, and payment source.</p>
+     *
+     * <p>When individual acceptance preferences are disabled,
+     * incoming payments are treated as enabled regardless of the
+     * stored preference. Other payment restrictions may still apply.</p>
+     *
+     * @param player the preference owner
+     */
     private void showSettings(Player player) {
         context.complete(player, payments.getPreferencesAsync(player.getUniqueId()), optional -> {
             if (optional.isEmpty()) {
@@ -232,6 +347,21 @@ public final class PayCommand implements TabExecutor {
         });
     }
 
+    /**
+     * Displays a page of the player's payment ignore list.
+     *
+     * <p>Page numbering starts at one. Each page contains at most
+     * the configured number of ignored-player entries.</p>
+     *
+     * <p>The ignore list is retrieved asynchronously and paginated
+     * in memory. Player names are resolved on the server thread.</p>
+     *
+     * <p>Unknown player names are represented using their UUIDs,
+     * allowing those entries to be removed manually.</p>
+     *
+     * @param player the ignore list owner
+     * @param args   the supplied command arguments, including an optional page
+     */
     private void showIgnored(Player player, String[] args) {
         if (args.length > 2) {
             sendUsage(player);
@@ -291,14 +421,44 @@ public final class PayCommand implements TabExecutor {
         });
     }
 
+    /**
+     * Retrieves the configured enabled or disabled status label.
+     *
+     * <p>The label is returned without the plugin message prefix
+     * so it can be inserted into another formatted message.</p>
+     *
+     * @param enabled whether the represented setting is enabled
+     * @return the formatted status label
+     */
     private String status(boolean enabled) {
         return context.messages.getRaw(enabled ? "payment.status.enabled" : "payment.status.disabled");
     }
 
+    /**
+     * Sends the configured payment command usage.
+     *
+     * @param player the message recipient
+     */
     private void sendUsage(Player player) {
         context.messages.send(player, "usage.pay");
     }
 
+    /**
+     * Provides player payment and preference command suggestions.
+     *
+     * <p>Online player suggestions exclude the executing player.
+     * Preference subcommands are suggested only when the sender
+     * possesses the corresponding permission.</p>
+     *
+     * <p>Payment account suggestions are restricted to account
+     * types permitted by the current payment policy.</p>
+     *
+     * @param sender  the command sender
+     * @param command the command being completed
+     * @param alias   the command alias being used
+     * @param args    the partially entered arguments
+     * @return matching payment command suggestions
+     */
     @Override
     public List<String> onTabComplete(@NonNull CommandSender sender, @NonNull Command command, @NonNull String alias, String @NonNull [] args) {
         if (!(sender instanceof Player)) {
@@ -342,6 +502,22 @@ public final class PayCommand implements TabExecutor {
         return List.of();
     }
 
+    /**
+     * Displays or modifies the player's preferred payment account.
+     *
+     * <p>When no account argument is supplied, the current payment
+     * settings are displayed instead.</p>
+     *
+     * <p>Account names are resolved case-insensitively. Account
+     * availability and selection restrictions are enforced by
+     * the payment service and underlying repository.</p>
+     *
+     * <p>Changing the payment account does not transfer funds
+     * or modify existing account balances.</p>
+     *
+     * @param player the preference owner
+     * @param args   the supplied command arguments
+     */
     private void changePaymentAccount(Player player, String[] args) {
         if (args.length == 1) {
             showSettings(player);

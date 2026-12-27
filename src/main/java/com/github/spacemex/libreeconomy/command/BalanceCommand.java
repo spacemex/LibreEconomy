@@ -8,14 +8,46 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
+/**
+ * Handles wallet balance queries through the balance command.
+ *
+ * <p>Players may retrieve their own wallet balance without
+ * specifying a target. Retrieving another player's balance
+ * requires the additional balance.others permission.</p>
+ *
+ * <p>Console senders must specify a player target.</p>
+ *
+ * <p>Account retrieval occurs asynchronously and does not
+ * automatically create missing economy accounts.</p>
+ *
+ * @see CommandContext
+ */
 public final class BalanceCommand implements TabExecutor {
 
     private final CommandContext context;
 
+    /**
+     * Constructs the wallet balance command.
+     *
+     * @param context the shared command context
+     */
     public BalanceCommand(CommandContext context) {
         this.context = context;
     }
 
+    /**
+     * Processes a self-balance or targeted wallet balance query.
+     *
+     * <p>Validates argument count, sender type, and permission
+     * requirements before asynchronously retrieving the target's
+     * account snapshot.</p>
+     *
+     * @param sender  the command sender
+     * @param command the executed command
+     * @param label   the command label used by the sender
+     * @param args    the supplied command arguments
+     * @return true because command usage and errors are handled internally
+     */
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String[] args) {
         if (args.length > 1) {
@@ -61,6 +93,18 @@ public final class BalanceCommand implements TabExecutor {
         return true;
     }
 
+    /**
+     * Suggests online player names for targeted balance queries.
+     *
+     * <p>Suggestions are available only to senders possessing
+     * the balance.others permission.</p>
+     *
+     * @param sender  the command sender
+     * @param command the command being completed
+     * @param alias   the command alias being used
+     * @param args    the partially entered arguments
+     * @return matching player names, or an empty list
+     */
     @Override
     public List<String> onTabComplete(@NonNull CommandSender sender, @NonNull Command command, @NonNull String alias, String[] args) {
         if (args.length == 1 && sender.hasPermission("libre-economy.command.balance.others")) {
