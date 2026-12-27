@@ -308,6 +308,10 @@ Generated documentation is available at:
 - [Configuration Reference](docs/CONFIGURATION.md)
 - [Command Reference](docs/COMMANDS.md)
 - [Permission Reference](docs/PERMISSIONS.md)
+- [Personal Banking](docs/BANKING.md)
+- [PlaceholderAPI Reference](docs/PLACEHOLDERS.md)
+- [Database Storage](docs/DATABASE.md)
+- [Graphical Interface](docs/GUI.md)
 
 ## Project Status
 
