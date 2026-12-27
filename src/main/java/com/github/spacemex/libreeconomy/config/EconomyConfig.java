@@ -31,6 +31,7 @@ public record EconomyConfig(long startingBalance, boolean checkingEnabled, boole
                             CurrencyFormat currency, CheckingPolicy checkingPolicy, SavingsPolicy savingsPolicy,
                             PaymentPolicy paymentPolicy) {
 
+    /**/
     public EconomyConfig {
         if (startingBalance < 0L) {
             throw new IllegalArgumentException("Starting balance cannot be negative.");
