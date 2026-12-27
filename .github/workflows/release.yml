@@ -1,0 +1,172 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and validate without publishing
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: libreeconomy-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Release
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      tag: ${{ steps.metadata.outputs.tag }}
+      jar: ${{ steps.metadata.outputs.jar }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Read Release Metadata
+        id: metadata
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^plugin_version=//p' gradle.properties | tr -d '\r')
+          MINECRAFT=$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d '\r')
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid release version: $VERSION"
+            exit 1
+          fi
+
+          if [[ ! "$MINECRAFT" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::Invalid Minecraft version: $MINECRAFT"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "jar=LibreEconomy-$VERSION+$MINECRAFT.jar" >> "$GITHUB_OUTPUT"
+
+      - name: Grant Gradle Execute Permission
+        run: chmod +x gradlew
+
+      - name: Build Project
+        run: ./gradlew clean build javadoc --no-daemon
+
+      - name: Validate Plugin Artifact
+        env:
+          PLUGIN_JAR: ${{ steps.metadata.outputs.jar }}
+        run: |
+          test -f "build/libs/$PLUGIN_JAR"
+          jar tf "build/libs/$PLUGIN_JAR" > jar-contents.txt
+
+          grep -Fxq "plugin.yml" jar-contents.txt
+          grep -Fxq "config.yml" jar-contents.txt
+          grep -Fxq "messages.yml" jar-contents.txt
+          grep -Fxq "guis.yml" jar-contents.txt
+          grep -Fxq "META-INF/LICENSE" jar-contents.txt
+          grep -Fxq "com/github/spacemex/libreeconomy/api/LibreEconomyAPI.class" jar-contents.txt
+
+      - name: Generate Release Notes
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
+        run: |
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 {
+              found = 1
+              next
+            }
+            found && /^## / {
+              exit
+            }
+            found {
+              print
+            }
+          ' CHANGELOG.md > release-notes.md
+
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::Missing changelog entry for $VERSION"
+            exit 1
+          fi
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibreEconomy-Release
+          path: |
+            build/libs/${{ steps.metadata.outputs.jar }}
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 14
+
+  github-release:
+    name: Create GitHub Release
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: LibreEconomy-Release
+          path: release
+
+      - name: Check Existing Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          RELEASES=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[].tag_name')
+
+          if grep -Fxq "$TAG" <<< "$RELEASES"; then
+            echo "::error::Release $TAG already exists."
+            exit 1
+          fi
+
+          TAGS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/tags" \
+            --jq '.[].name')
+
+          if grep -Fxq "$TAG" <<< "$TAGS"; then
+            echo "::error::Tag $TAG already exists."
+            exit 1
+          fi
+
+      - name: Create Draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          TAG: ${{ needs.build.outputs.tag }}
+          PLUGIN_JAR: ${{ needs.build.outputs.jar }}
+        run: |
+          gh release create "$TAG" \
+            "release/build/libs/$PLUGIN_JAR" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "LibreEconomy $VERSION" \
+            --notes-file "release/release-notes.md" \
+            --draft
