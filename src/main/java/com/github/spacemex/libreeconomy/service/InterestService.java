@@ -2,7 +2,7 @@ package com.github.spacemex.libreeconomy.service;
 
 import com.github.spacemex.libreeconomy.LibreEconomy;
 import com.github.spacemex.libreeconomy.api.OfflineInterestPermission;
-import com.github.spacemex.libreeconomy.model.SavingsPolicy;
+import com.github.spacemex.libreeconomy.config.policy.SavingsPolicy;
 import com.github.spacemex.libreeconomy.repository.PlayerRepository;
 import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.scheduler.BukkitScheduler;
@@ -58,6 +58,7 @@ public final class InterestService implements AutoCloseable {
 
         if (task != null) {
             task.cancel();
+
             task = null;
         }
     }
@@ -75,25 +76,27 @@ public final class InterestService implements AutoCloseable {
     private void processPage(String cursor) {
         if (closed) {
             running = false;
+
             return;
         }
 
-        repository.findDueInterestAccountsAsync(cursor, policy.intervalSeconds(), PAGE_SIZE).whenComplete((players, error) ->
-                runOnMainThread(() -> {
-                    if (error != null) {
-                        logFailure(error);
-                        running = false;
-                        return;
-                    }
+        repository.findDueInterestAccountsAsync(cursor, policy.intervalSeconds(), PAGE_SIZE).whenComplete((players, error) -> runOnMainThread(() -> {
+            if (error != null) {
+                logFailure(error);
 
-                    processPlayers(players);
-                })
-        );
+                running = false;
+
+                return;
+            }
+
+            processPlayers(players);
+        }));
     }
 
     private void processPlayers(List<UUID> players) {
         if (players.isEmpty()) {
             running = false;
+
             return;
         }
 
@@ -114,22 +117,21 @@ public final class InterestService implements AutoCloseable {
             }
         }
 
-        CompletableFuture.allOf(operations.toArray(CompletableFuture<?>[]::new)).whenComplete((ignored, error) ->
-                runOnMainThread(() -> {
-                    if (error != null) {
-                        logFailure(error);
-                    }
+        CompletableFuture.allOf(operations.toArray(CompletableFuture<?>[]::new)).whenComplete((ignored, error) -> runOnMainThread(() -> {
+            if (error != null) {
+                logFailure(error);
+            }
 
-                    if (players.size() < PAGE_SIZE) {
-                        running = false;
-                        return;
-                    }
+            if (players.size() < PAGE_SIZE) {
+                running = false;
 
-                    String nextCursor = players.getLast().toString();
+                return;
+            }
 
-                    processPage(nextCursor);
-                })
-        );
+            String nextCursor = players.getLast().toString();
+
+            processPage(nextCursor);
+        }));
     }
 
     private boolean isEligible(UUID playerId, OfflineInterestPermission offlineProvider) {
@@ -158,9 +160,7 @@ public final class InterestService implements AutoCloseable {
                     runnable.run();
                 }
             });
-
-        } catch (IllegalPluginAccessException ignored) {
-        }
+        } catch (IllegalPluginAccessException ignored) {}
     }
 
     private void logFailure(Throwable error) {

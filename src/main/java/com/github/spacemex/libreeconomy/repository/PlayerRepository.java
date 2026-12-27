@@ -1,10 +1,15 @@
 package com.github.spacemex.libreeconomy.repository;
 
 import com.github.spacemex.libreeconomy.api.*;
+import com.github.spacemex.libreeconomy.config.policy.CheckingPolicy;
+import com.github.spacemex.libreeconomy.config.policy.PaymentPolicy;
+import com.github.spacemex.libreeconomy.config.policy.SavingsPolicy;
 import com.github.spacemex.libreeconomy.database.DatabaseService;
 import com.github.spacemex.libreeconomy.database.DatabaseType;
 import com.github.spacemex.libreeconomy.database.Task;
-import com.github.spacemex.libreeconomy.model.*;
+import com.github.spacemex.libreeconomy.model.EconomyTransaction;
+import com.github.spacemex.libreeconomy.model.PaymentPreferences;
+import com.github.spacemex.libreeconomy.model.PlayerAccount;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -45,7 +50,6 @@ public final class PlayerRepository {
     //language=SQLITE
     public void initialize() throws SQLException {
         database.execute(c -> {
-
             String sql = """
                     CREATE TABLE IF NOT EXISTS player_balance (
                         player_uuid VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -111,12 +115,7 @@ public final class PlayerRepository {
                     return Optional.empty();
                 }
 
-                return Optional.of(new PlayerAccount(
-                        UUID.fromString(result.getString("player_uuid")),
-                        result.getLong("balance"),
-                        result.getLong("checking_balance"),
-                        result.getLong("savings_balance")
-                ));
+                return Optional.of(new PlayerAccount(UUID.fromString(result.getString("player_uuid")), result.getLong("balance"), result.getLong("checking_balance"), result.getLong("savings_balance")));
             }
         }
     }
@@ -190,8 +189,7 @@ public final class PlayerRepository {
             case SET -> TransactionType.SET;
         };
 
-        UUID transactionId = recordChange(connection, transactionType, changed,
-                new EconomyTransaction.AccountChange(playerId, accountType, before, after), context);
+        UUID transactionId = recordChange(connection, transactionType, changed, new EconomyTransaction.AccountChange(playerId, accountType, before, after), context);
 
         if (accountType == AccountType.CHECKING && mutation == Mutation.WITHDRAW && fee > 0L) {
             after = applyOverdraftFee(connection, playerId, after, fee, transactionId);
@@ -204,8 +202,7 @@ public final class PlayerRepository {
         return new BalanceResult(EconomyResult.SUCCESS, after);
     }
 
-    private Task<EconomyResult> transferTask(UUID senderId, AccountType requestedSource, UUID receiverId, AccountType destination, long amount,
-                                             TransactionContext context, PaymentPolicy paymentPolicy) {
+    private Task<EconomyResult> transferTask(UUID senderId, AccountType requestedSource, UUID receiverId, AccountType destination, long amount, TransactionContext context, PaymentPolicy paymentPolicy) {
         return c -> {
             if (amount <= 0) {
                 return EconomyResult.INVALID_AMOUNT;
@@ -290,10 +287,7 @@ public final class PlayerRepository {
             writeBalance(c, senderId, source, sourceBefore, sourceAfter);
             writeBalance(c, receiverId, destination, destinationBefore, destinationAfter);
 
-            var transaction = EconomyTransaction.create(TransactionType.TRANSFER, amount,
-                    new EconomyTransaction.AccountChange(senderId, source, sourceBefore, sourceAfter),
-                    new EconomyTransaction.AccountChange(receiverId, destination, destinationBefore, destinationAfter),
-                    context);
+            var transaction = EconomyTransaction.create(TransactionType.TRANSFER, amount, new EconomyTransaction.AccountChange(senderId, source, sourceBefore, sourceAfter), new EconomyTransaction.AccountChange(receiverId, destination, destinationBefore, destinationAfter), context);
 
             transactions.append(c, transaction);
 
@@ -340,8 +334,7 @@ public final class PlayerRepository {
     }
 
     public BalanceResult changeBalanceDetailed(UUID playerId, AccountType type, long amount, Mutation mutation, TransactionContext context) throws SQLException {
-        return database.transaction(connection -> auditedMutation(connection, playerId, type, amount, mutation, context
-        ), BalanceResult::isSuccess);
+        return database.transaction(connection -> auditedMutation(connection, playerId, type, amount, mutation, context), BalanceResult::isSuccess);
     }
 
     public CompletableFuture<EconomyResult> changeBalanceAsync(UUID playerId, AccountType type, long amount, Mutation mutation) {
@@ -349,8 +342,7 @@ public final class PlayerRepository {
     }
 
     public CompletableFuture<EconomyResult> changeBalanceAsync(UUID playerId, AccountType type, long amount, Mutation mutation, TransactionContext context) {
-        return database.transactionAsync(connection -> auditedMutation(connection, playerId, type, amount, mutation, context
-        ), BalanceResult::isSuccess).thenApply(BalanceResult::result);
+        return database.transactionAsync(connection -> auditedMutation(connection, playerId, type, amount, mutation, context), BalanceResult::isSuccess).thenApply(BalanceResult::result);
     }
 
     private Optional<PlayerAccount> lockAccount(Connection connection, UUID playerId) throws SQLException {
@@ -371,12 +363,7 @@ public final class PlayerRepository {
                         return Optional.empty();
                     }
 
-                    return Optional.of(new PlayerAccount(
-                            UUID.fromString(result.getString("player_uuid")),
-                            result.getLong("balance"),
-                            result.getLong("checking_balance"),
-                            result.getLong("savings_balance")
-                    ));
+                    return Optional.of(new PlayerAccount(UUID.fromString(result.getString("player_uuid")), result.getLong("balance"), result.getLong("checking_balance"), result.getLong("savings_balance")));
                 }
             }
         }
@@ -423,10 +410,7 @@ public final class PlayerRepository {
             throw e;
         }
 
-        transactions.append(connection, EconomyTransaction.create(TransactionType.OPENING, startingBalance, null,
-                new EconomyTransaction.AccountChange(playerId, AccountType.WALLET, 0L, startingBalance),
-                TransactionContext.system("Starting balance")
-        ));
+        transactions.append(connection, EconomyTransaction.create(TransactionType.OPENING, startingBalance, null, new EconomyTransaction.AccountChange(playerId, AccountType.WALLET, 0L, startingBalance), TransactionContext.system("Starting balance")));
 
         return true;
     }
@@ -493,8 +477,7 @@ public final class PlayerRepository {
     }
 
     private UUID recordChange(Connection connection, TransactionType type, long amount, EconomyTransaction.AccountChange change, TransactionContext context) throws SQLException {
-        var transaction = EconomyTransaction.create(type, amount, change.balanceAfter() < change.balanceBefore() ? change : null,
-                change.balanceAfter() > change.balanceBefore() ? change : null, context);
+        var transaction = EconomyTransaction.create(type, amount, change.balanceAfter() < change.balanceBefore() ? change : null, change.balanceAfter() > change.balanceBefore() ? change : null, context);
 
         transactions.append(connection, transaction);
 
@@ -510,9 +493,7 @@ public final class PlayerRepository {
 
         writeBalance(connection, playerId, AccountType.CHECKING, checkingBalance, after);
 
-        recordChange(connection, TransactionType.OVERDRAFT_FEE, fee,
-                new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, checkingBalance, after),
-                TransactionContext.system("Overdraft fee for transaction " + parentTransaction));
+        recordChange(connection, TransactionType.OVERDRAFT_FEE, fee, new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, checkingBalance, after), TransactionContext.system("Overdraft fee for transaction " + parentTransaction));
 
         return after;
     }
@@ -535,9 +516,7 @@ public final class PlayerRepository {
         writeBalance(connection, playerId, AccountType.WALLET, walletBalance, walletAfter);
         writeBalance(connection, playerId, AccountType.CHECKING, checkingBalance, checkingAfter);
 
-        var transaction = EconomyTransaction.create(TransactionType.DEBT_RECOVERY, collection,
-                new EconomyTransaction.AccountChange(playerId, AccountType.WALLET, walletBalance, walletAfter),
-                new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, checkingBalance, checkingAfter),
+        var transaction = EconomyTransaction.create(TransactionType.DEBT_RECOVERY, collection, new EconomyTransaction.AccountChange(playerId, AccountType.WALLET, walletBalance, walletAfter), new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, checkingBalance, checkingAfter),
                 TransactionContext.system("Automatic debt recovery for transaction " + parentTransaction));
 
         transactions.append(connection, transaction);
@@ -572,8 +551,8 @@ public final class PlayerRepository {
             long after = before + amount;
 
             writeBalance(c, playerId, AccountType.CHECKING, before, after);
-            recordChange(c, TransactionType.DEBT_FORGIVENESS, amount,
-                    new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, before, after), context);
+
+            recordChange(c, TransactionType.DEBT_FORGIVENESS, amount, new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, before, after), context);
 
             return EconomyResult.SUCCESS;
 
@@ -723,9 +702,7 @@ public final class PlayerRepository {
 
                 writeBalance(c, playerId, AccountType.CHECKING, before, after);
 
-                recordChange(c, TransactionType.INTEREST_DEBT_PAYMENT, allocation.debtPayment(),
-                        new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, before, after),
-                        TransactionContext.system("Savings interest applied to checking debt"));
+                recordChange(c, TransactionType.INTEREST_DEBT_PAYMENT, allocation.debtPayment(), new EconomyTransaction.AccountChange(playerId, AccountType.CHECKING, before, after), TransactionContext.system("Savings interest applied to checking debt"));
             }
 
             if (allocation.savingsCredit() > 0L) {
@@ -734,9 +711,7 @@ public final class PlayerRepository {
 
                 writeBalance(c, playerId, AccountType.SAVINGS, before, after);
 
-                recordChange(c, TransactionType.INTEREST, allocation.savingsCredit(),
-                        new EconomyTransaction.AccountChange(playerId, AccountType.SAVINGS, before, after),
-                        TransactionContext.system("Periodic savings interest"));
+                recordChange(c, TransactionType.INTEREST, allocation.savingsCredit(), new EconomyTransaction.AccountChange(playerId, AccountType.SAVINGS, before, after), TransactionContext.system("Periodic savings interest"));
             }
 
             saveInterestTimestamp(c, playerId, now, true);

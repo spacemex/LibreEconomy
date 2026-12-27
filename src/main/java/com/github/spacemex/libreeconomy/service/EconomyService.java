@@ -15,14 +15,15 @@ import java.util.concurrent.CompletableFuture;
 
 public final class EconomyService implements LibreEconomyAPI {
     private final PlayerRepository repository;
+
     private final long startingBalance;
+
     private final boolean checkingEnabled;
     private final boolean savingsEnabled;
 
     private final TransactionRepository transactions;
 
-    public EconomyService(PlayerRepository repository, TransactionRepository transactions, long startingBalance,
-                          boolean checkingEnabled, boolean savingsEnabled) {
+    public EconomyService(PlayerRepository repository, TransactionRepository transactions, long startingBalance, boolean checkingEnabled, boolean savingsEnabled) {
         this.repository = Objects.requireNonNull(repository);
         this.transactions = Objects.requireNonNull(transactions);
 
@@ -79,8 +80,7 @@ public final class EconomyService implements LibreEconomyAPI {
         };
     }
 
-    public EconomyResult transfer(UUID senderId, AccountType source, UUID receiverId, AccountType destination,
-                                  long amount) throws SQLException {
+    public EconomyResult transfer(UUID senderId, AccountType source, UUID receiverId, AccountType destination, long amount) throws SQLException {
         if (!isAccountEnabled(source) || !isAccountEnabled(destination)) {
             return EconomyResult.ACCOUNT_DISABLED;
         }
@@ -88,8 +88,7 @@ public final class EconomyService implements LibreEconomyAPI {
         return repository.transfer(senderId, source, receiverId, destination, amount);
     }
 
-    public CompletableFuture<EconomyResult> transferAsync(UUID senderId, AccountType source, UUID receiverId,
-                                                          AccountType destination, long amount) {
+    public CompletableFuture<EconomyResult> transferAsync(UUID senderId, AccountType source, UUID receiverId, AccountType destination, long amount) {
         if (!isAccountEnabled(source) || !isAccountEnabled(destination)) {
             return CompletableFuture.completedFuture(EconomyResult.ACCOUNT_DISABLED);
         }
@@ -225,8 +224,7 @@ public final class EconomyService implements LibreEconomyAPI {
         return repository.transfer(senderId, source, receiverId, destination, amount, context);
     }
 
-    public CompletableFuture<EconomyResult> transferAsync(UUID senderId, AccountType source, UUID receiverId, AccountType destination,
-                                                          long amount, TransactionContext context) {
+    public CompletableFuture<EconomyResult> transferAsync(UUID senderId, AccountType source, UUID receiverId, AccountType destination, long amount, TransactionContext context) {
         if (!isAccountEnabled(source) || !isAccountEnabled(destination)) {
             return CompletableFuture.completedFuture(EconomyResult.ACCOUNT_DISABLED);
         }
@@ -250,8 +248,7 @@ public final class EconomyService implements LibreEconomyAPI {
         return mutateDetailed(playerId, type, amount, PlayerRepository.Mutation.WITHDRAW, context);
     }
 
-    private EconomyResult mutate(UUID playerId, AccountType type, long amount, PlayerRepository.Mutation mutation,
-                                 TransactionContext context) throws SQLException {
+    private EconomyResult mutate(UUID playerId, AccountType type, long amount, PlayerRepository.Mutation mutation, TransactionContext context) throws SQLException {
         if (!isAccountEnabled(type)) {
             return EconomyResult.ACCOUNT_DISABLED;
         }
@@ -259,8 +256,7 @@ public final class EconomyService implements LibreEconomyAPI {
         return repository.changeBalance(playerId, type, amount, mutation, context);
     }
 
-    private CompletableFuture<EconomyResult> mutateAsync(UUID playerId, AccountType type, long amount,
-                                                         PlayerRepository.Mutation mutation, TransactionContext context) {
+    private CompletableFuture<EconomyResult> mutateAsync(UUID playerId, AccountType type, long amount, PlayerRepository.Mutation mutation, TransactionContext context) {
         if (!isAccountEnabled(type)) {
             return CompletableFuture.completedFuture(EconomyResult.ACCOUNT_DISABLED);
         }

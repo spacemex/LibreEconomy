@@ -7,28 +7,18 @@ import com.github.spacemex.libreeconomy.LibreEconomy;
  */
 public final class PlaceholderIntegration {
 
-    private PlaceholderIntegration() {
-    }
+    private PlaceholderIntegration() {}
 
     public static Runnable install(LibreEconomy plugin) {
-
         var expansion = new LibreEconomyExpansion(plugin);
 
         if (!expansion.register()) {
+            plugin.getLogger().warning("Failed to register PlaceholderAPI expansion.");
 
-            plugin.getLogger().warning(
-                    "Failed to register PlaceholderAPI expansion."
-            );
-
-            // This expansion was not registered, so do
-            // not unregister another provider's identifier.
-            return () -> {
-            };
+            return () -> {};
         }
 
-        plugin.getLogger().info(
-                "[PlaceholderAPI] Registered LibreEconomy expansion."
-        );
+        plugin.getLogger().info("[PlaceholderAPI] Registered LibreEconomy expansion.");
 
         return expansion::shutdown;
     }

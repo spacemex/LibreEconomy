@@ -1,7 +1,10 @@
 package com.github.spacemex.libreeconomy.service;
 
-import com.github.spacemex.libreeconomy.api.*;
-import com.github.spacemex.libreeconomy.model.PaymentPolicy;
+import com.github.spacemex.libreeconomy.api.AccountType;
+import com.github.spacemex.libreeconomy.api.EconomyResult;
+import com.github.spacemex.libreeconomy.api.PaymentAPI;
+import com.github.spacemex.libreeconomy.api.TransactionContext;
+import com.github.spacemex.libreeconomy.config.policy.PaymentPolicy;
 import com.github.spacemex.libreeconomy.model.PaymentPreferences;
 import com.github.spacemex.libreeconomy.repository.PlayerRepository;
 import org.bukkit.Server;
@@ -14,13 +17,11 @@ import java.util.concurrent.CompletableFuture;
 public final class PaymentService implements PaymentAPI {
 
     private final Server server;
-    private final LibreEconomyAPI economy;
     private final PlayerRepository repository;
     private final PaymentPolicy policy;
 
-    public PaymentService(Server server, LibreEconomyAPI economy, PlayerRepository repository, PaymentPolicy policy) {
+    public PaymentService(Server server, PlayerRepository repository, PaymentPolicy policy) {
         this.server = Objects.requireNonNull(server);
-        this.economy = Objects.requireNonNull(economy);
         this.repository = Objects.requireNonNull(repository);
         this.policy = Objects.requireNonNull(policy);
     }

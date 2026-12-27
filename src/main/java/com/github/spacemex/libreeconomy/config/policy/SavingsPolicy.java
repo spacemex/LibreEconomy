@@ -1,4 +1,4 @@
-package com.github.spacemex.libreeconomy.model;
+package com.github.spacemex.libreeconomy.config.policy;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

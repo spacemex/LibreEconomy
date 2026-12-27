@@ -10,6 +10,7 @@ public final class VaultIntegration {
 
     public static Runnable install(LibreEconomy plugin) {
         var services = plugin.getServer().getServicesManager();
+
         Economy existing = services.load(Economy.class);
 
         if (existing != null) {

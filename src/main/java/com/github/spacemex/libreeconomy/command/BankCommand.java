@@ -8,6 +8,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -17,13 +18,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class BankCommand implements TabExecutor {
 
-    private static final List<String> SUBCOMMANDS = List.of(
-            "balance",
-            "deposit",
-            "withdraw",
-            "transfer",
-            "history"
-    );
+    private static final List<String> SUBCOMMANDS = List.of("balance", "deposit", "withdraw", "transfer", "history");
 
     private final CommandContext context;
     private final BankingService banking;
@@ -34,7 +29,7 @@ public final class BankCommand implements TabExecutor {
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         if (!(sender instanceof Player player)) {
             context.messages.send(sender, "general.player-only");
             return true;
@@ -42,11 +37,13 @@ public final class BankCommand implements TabExecutor {
 
         if (args.length == 0) {
             var gui = context.plugin.getBankGui();
+
             if (gui == null) {
                 showBalance(player);
             } else {
                 gui.open(player);
             }
+
             return true;
         }
 
@@ -56,6 +53,7 @@ public final class BankCommand implements TabExecutor {
             case "balance" -> {
                 if (args.length != 1) {
                     sendUsage(sender);
+
                     return true;
                 }
 
@@ -67,33 +65,47 @@ public final class BankCommand implements TabExecutor {
             case "history" -> showHistory(player, args);
             case "amount" -> {
                 if (args.length != 2) {
+
                     sendUsage(player);
+
                     return true;
                 }
                 var gui = context.plugin.getBankGui();
+
                 if (gui == null) {
+
                     context.messages.send(player, "gui.unavailable");
                     return true;
+
                 }
+
                 long amount;
+
                 try {
                     amount = context.parseAmount(args[1], false);
                 } catch (IllegalArgumentException | ArithmeticException e) {
                     context.messages.send(player, "general.invalid-amount");
+
                     return true;
                 }
+
                 gui.submitCustom(player, amount);
             }
             case "cancel" -> {
                 if (args.length != 1) {
                     sendUsage(player);
+
                     return true;
                 }
+
                 var gui = context.plugin.getBankGui();
+
                 if (gui == null) {
                     context.messages.send(player, "gui.unavailable");
+
                     return true;
                 }
+
                 gui.cancelCustom(player);
             }
             default -> sendUsage(sender);
@@ -106,6 +118,7 @@ public final class BankCommand implements TabExecutor {
         context.complete(player, banking.getAccountAsync(player.getUniqueId()), account -> {
             if (account.isEmpty()) {
                 context.messages.send(player, "result.account-not-found");
+
                 return;
             }
 
@@ -118,8 +131,7 @@ public final class BankCommand implements TabExecutor {
 
                 long balance = account.get().getBalance(type);
 
-                context.messages.send(player, "bank.balance.account",
-                        "account", displayName(type), "balance", context.currency.format(balance));
+                context.messages.send(player, "bank.balance.account", "account", displayName(type), "balance", context.currency.format(balance));
             }
         });
     }
@@ -127,6 +139,7 @@ public final class BankCommand implements TabExecutor {
     private void handleDeposit(Player player, String[] args) {
         if (args.length != 3) {
             sendUsage(player);
+
             return;
         }
 
@@ -142,6 +155,7 @@ public final class BankCommand implements TabExecutor {
     private void handleWithdrawal(Player player, String[] args) {
         if (args.length != 3) {
             sendUsage(player);
+
             return;
         }
 
@@ -157,6 +171,7 @@ public final class BankCommand implements TabExecutor {
     private void handleTransfer(Player player, String[] args) {
         if (args.length != 4) {
             sendUsage(player);
+
             return;
         }
 
@@ -178,6 +193,7 @@ public final class BankCommand implements TabExecutor {
     private void executeTransfer(Player player, AccountType source, AccountType destination, String input) {
         if (source == destination) {
             context.messages.sendResult(player, EconomyResult.SAME_ACCOUNT);
+
             return;
         }
 
@@ -187,6 +203,7 @@ public final class BankCommand implements TabExecutor {
             amount = context.parseAmount(input, false);
         } catch (IllegalArgumentException | ArithmeticException e) {
             context.messages.send(player, "general.invalid-amount");
+
             return;
         }
 
@@ -195,18 +212,18 @@ public final class BankCommand implements TabExecutor {
         context.complete(player, future, result -> {
             if (!result.isSuccess()) {
                 context.messages.sendResult(player, result);
+
                 return;
             }
 
-            context.messages.send(player, "bank.transfer.success", "amount", context.currency.format(amount),
-                    "source", displayName(source), "destination", displayName(destination));
+            context.messages.send(player, "bank.transfer.success", "amount", context.currency.format(amount), "source", displayName(source), "destination", displayName(destination));
         });
     }
 
     private void showHistory(Player player, String[] args) {
-
         if (args.length > 2) {
             sendUsage(player);
+
             return;
         }
 
@@ -221,16 +238,15 @@ public final class BankCommand implements TabExecutor {
         context.complete(player, banking.getHistoryAsync(playerId, filter, 10), transactions -> {
             if (transactions.isEmpty()) {
                 context.messages.send(player, "bank.history.empty");
+
                 return;
             }
 
-            context.messages.send(player, "bank.history.header", "account", filter == null ?
-                    "All Accounts" : displayName(filter));
+            context.messages.send(player, "bank.history.header", "account", filter == null ? "All Accounts" : displayName(filter));
 
             for (var transaction : transactions) {
-                context.messages.send(player, "bank.history.entry", "type",
-                        transaction.type().name(), "amount", context.currency.format(transaction.amount()), "date",
-                        transaction.createdAt().toString());
+                context.messages.send(player, "bank.history.entry", "type", transaction.type().name(), "amount", context.currency.format(transaction.amount()), "date", transaction.createdAt().toString());
+
                 showAccountChange(player, playerId, transaction.source(), filter);
                 showAccountChange(player, playerId, transaction.destination(), filter);
             }
@@ -246,8 +262,7 @@ public final class BankCommand implements TabExecutor {
             return;
         }
 
-        context.messages.send(player, "bank.history.change", "account", displayName(change.accountType()),
-                "before", context.currency.format(change.balanceBefore()), "after", context.currency.format(change.balanceAfter()));
+        context.messages.send(player, "bank.history.change", "account", displayName(change.accountType()), "before", context.currency.format(change.balanceBefore()), "after", context.currency.format(change.balanceAfter()));
     }
 
     private AccountType parseAccount(CommandSender sender, String input) {
@@ -255,6 +270,7 @@ public final class BankCommand implements TabExecutor {
             return AccountType.valueOf(input.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             context.messages.send(sender, "bank.invalid-account", "account", input);
+
             return null;
         }
     }
@@ -272,7 +288,7 @@ public final class BankCommand implements TabExecutor {
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+    public List<String> onTabComplete(@NonNull CommandSender sender, @NonNull Command command, @NonNull String alias, String @NonNull [] args) {
         if (!(sender instanceof Player) || !sender.hasPermission("libre-economy.command.bank")) {
             return List.of();
         }
@@ -293,23 +309,21 @@ public final class BankCommand implements TabExecutor {
         }
 
         if (args.length == 3 && action.equals("transfer")) {
-            return completeAccounts(args[2], true, false).stream().filter(name ->
-                    !name.equalsIgnoreCase(args[1])).toList();
+            return completeAccounts(args[2], true, false).stream().filter(name -> !name.equalsIgnoreCase(args[1])).toList();
         }
 
         return List.of();
     }
 
     private List<String> completeAccounts(String input, boolean includeWallet, boolean includeDisabled) {
-        var accounts = Arrays.stream(AccountType.values()).filter(type -> includeDisabled || banking.isAccountEnabled(type))
-                .filter(type -> includeWallet || type != AccountType.WALLET)
-                .map(type -> type.name().toLowerCase(Locale.ROOT)).toList();
+        var accounts = Arrays.stream(AccountType.values()).filter(type -> includeDisabled || banking.isAccountEnabled(type)).filter(type -> includeWallet || type != AccountType.WALLET).map(type -> type.name().toLowerCase(Locale.ROOT)).toList();
 
         return filter(accounts, input);
     }
 
     private List<String> filter(List<String> values, String input) {
         String prefix = input.toLowerCase(Locale.ROOT);
+
         return values.stream().filter(value -> value.startsWith(prefix)).toList();
     }
 }

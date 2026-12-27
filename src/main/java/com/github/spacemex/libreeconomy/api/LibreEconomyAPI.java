@@ -49,7 +49,6 @@ public interface LibreEconomyAPI {
 
     CompletableFuture<EconomyResult> transferAsync(UUID senderId, AccountType source, UUID receiverId, AccountType destination, long amount, TransactionContext context);
 
-
     List<EconomyTransaction> getTransactionHistory(UUID playerId, int limit) throws SQLException;
 
     CompletableFuture<List<EconomyTransaction>> getTransactionHistoryAsync(UUID playerId, int limit);

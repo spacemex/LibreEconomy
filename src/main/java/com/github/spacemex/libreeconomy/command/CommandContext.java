@@ -31,7 +31,7 @@ public final class CommandContext {
         this.plugin = plugin;
         this.economy = plugin.getEconomyService();
         this.messages = messages;
-        this.currency = CurrencyFormat.fromConfig(plugin.getConfig());
+        this.currency = plugin.getEconomyConfig().currency();
         this.scheduler = plugin.getServer().getScheduler();
     }
 
@@ -104,22 +104,20 @@ public final class CommandContext {
                     if (throwable != null) {
                         plugin.getLogger().log(Level.SEVERE, "Economy command failed", throwable);
                         messages.send(sender, "general.database-error");
+
                         return;
                     }
 
                     callback.accept(result);
                 });
 
-            } catch (IllegalPluginAccessException ignored) {
-            }
+            } catch (IllegalPluginAccessException ignored) {}
         });
     }
 
     public List<String> completePlayers(String input) {
         String prefix = input.toLowerCase(Locale.ROOT);
 
-        return plugin.getServer().getOnlinePlayers().stream().map(Player::getName)
-                .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
-                .sorted(String.CASE_INSENSITIVE_ORDER).toList();
+        return plugin.getServer().getOnlinePlayers().stream().map(Player::getName).filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix)).sorted(String.CASE_INSENSITIVE_ORDER).toList();
     }
 }

@@ -33,7 +33,6 @@ main:
     name: " "
 
   items:
-
     wallet:
       slot: 11
       material: EMERALD
@@ -106,7 +105,6 @@ account:
     name: " "
 
   items:
-
     summary:
       slot: 4
       material: GOLD_INGOT
@@ -168,7 +166,6 @@ amount:
     name: " "
 
   items:
-
     summary:
       slot: 4
       material: PAPER
@@ -295,7 +292,6 @@ history:
       - "&7Destination: {destination-change}"
 
   items:
-
     previous:
       slot: 45
       material: ARROW
@@ -339,7 +335,6 @@ settings:
     name: " "
 
   items:
-
     toggle:
       slot: 11
       material: LEVER

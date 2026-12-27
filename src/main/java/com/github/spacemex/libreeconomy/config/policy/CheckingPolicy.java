@@ -1,9 +1,8 @@
-package com.github.spacemex.libreeconomy.model;
+package com.github.spacemex.libreeconomy.config.policy;
 
 public record CheckingPolicy(boolean allowOverdraft, long maxOverdraft, long overdraftFee, boolean autoCollect) {
 
     public CheckingPolicy {
-
         if (maxOverdraft < 0) {
             throw new IllegalArgumentException("Maximum overdraft cannot be negative.");
         }

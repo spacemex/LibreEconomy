@@ -4,6 +4,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
@@ -16,7 +17,7 @@ public final class BalanceCommand implements TabExecutor {
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String[] args) {
         if (args.length > 1) {
             context.messages.send(sender, "usage.balance");
             return true;
@@ -47,23 +48,21 @@ public final class BalanceCommand implements TabExecutor {
         boolean self = sender instanceof Player player && player.getUniqueId().equals(target.id());
 
         context.complete(sender, context.economy.findAccountAsync(target.id()), account -> {
-                    if (account.isEmpty()) {
-                        context.messages.send(sender, "result.account-not-found");
-                        return;
-                    }
+            if (account.isEmpty()) {
+                context.messages.send(sender, "result.account-not-found");
+                return;
+            }
 
-                    String balance = context.currency.format(account.get().balance());
+            String balance = context.currency.format(account.get().balance());
 
-                    context.messages.send(sender, self ? "balance.self" : "balance.other", "player", target.name(),
-                            "balance", balance);
-                }
-        );
+            context.messages.send(sender, self ? "balance.self" : "balance.other", "player", target.name(), "balance", balance);
+        });
 
         return true;
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+    public List<String> onTabComplete(@NonNull CommandSender sender, @NonNull Command command, @NonNull String alias, String[] args) {
         if (args.length == 1 && sender.hasPermission("libre-economy.command.balance.others")) {
             return context.completePlayers(args[0]);
         }

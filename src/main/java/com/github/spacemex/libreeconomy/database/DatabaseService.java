@@ -1,8 +1,8 @@
 package com.github.spacemex.libreeconomy.database;
 
+import com.github.spacemex.libreeconomy.config.StorageConfig;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.mariadb.jdbc.MariaDbDataSource;
 import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
@@ -10,7 +10,6 @@ import org.sqlite.SQLiteDataSource;
 import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Locale;
 import java.util.concurrent.*;
 import java.util.function.Predicate;
 
@@ -20,10 +19,15 @@ public final class DatabaseService implements AutoCloseable {
     private final HikariDataSource dataSource;
     private final ExecutorService executor;
 
-    public DatabaseService(JavaPlugin plugin) throws SQLException {
-        var config = plugin.getConfig();
-
-        this.type = DatabaseType.valueOf(config.getString("Storage.type", "SQLITE").trim().toUpperCase(Locale.ROOT));
+    /**
+     * Initializes the database connection pool and
+     * asynchronous database executor.
+     *
+     * @param dataFolder directory containing local database files
+     * @param config     validated database configuration
+     */
+    public DatabaseService(File dataFolder, StorageConfig config) throws SQLException {
+        this.type = config.type();
 
         HikariConfig hikari = new HikariConfig();
 
@@ -33,37 +37,33 @@ public final class DatabaseService implements AutoCloseable {
         hikari.setInitializationFailTimeout(5000);
 
         if (type == DatabaseType.SQLITE) {
-            File databaseFile = new File(plugin.getDataFolder(), "libre_economy.db");
+            File databaseFile = new File(dataFolder, "libre_economy.db");
 
-            SQLiteConfig sqLiteConfig = new SQLiteConfig();
+            SQLiteConfig sqliteConfig = new SQLiteConfig();
 
-            sqLiteConfig.setBusyTimeout(5000);
-            sqLiteConfig.enforceForeignKeys(true);
-            sqLiteConfig.setJournalMode(SQLiteConfig.JournalMode.WAL);
+            sqliteConfig.setBusyTimeout(5000);
+            sqliteConfig.enforceForeignKeys(true);
+            sqliteConfig.setJournalMode(SQLiteConfig.JournalMode.WAL);
 
-            SQLiteDataSource sqlite = new SQLiteDataSource(sqLiteConfig);
+            SQLiteDataSource sqlite = new SQLiteDataSource(sqliteConfig);
 
             sqlite.setUrl("jdbc:sqlite:" + databaseFile.getAbsolutePath());
 
             hikari.setDataSource(sqlite);
             hikari.setMaximumPoolSize(1);
             hikari.setMinimumIdle(1);
+
         } else {
-            String url = config.getString("Storage.mysql.url");
+            hikari.setDataSource(new MariaDbDataSource(config.url()));
 
-            if (url == null || url.isBlank()) {
-                throw new IllegalArgumentException("Missing remote database URL");
-            }
-
-            hikari.setDataSource(new MariaDbDataSource(url));
-            hikari.setUsername(config.getString("Storage.mysql.username"));
-            hikari.setPassword(config.getString("Storage.mysql.password"));
-            hikari.setMaximumPoolSize(Math.max(1, config.getInt("Storage.mysql.pool-size", 4)));
+            hikari.setUsername(config.username());
+            hikari.setPassword(config.password());
+            hikari.setMaximumPoolSize(config.poolSize());
             hikari.setMinimumIdle(1);
         }
 
         this.dataSource = new HikariDataSource(hikari);
-        this.executor = Executors.newSingleThreadExecutor(r -> new Thread(r, "LibreEconomy-Database-Worker"));
+        this.executor = Executors.newSingleThreadExecutor(runnable -> new Thread(runnable, "LibreEconomy-Database-Worker"));
     }
 
     public DatabaseType getType() {
@@ -100,6 +100,7 @@ public final class DatabaseService implements AutoCloseable {
             }
         } catch (InterruptedException e) {
             executor.shutdownNow();
+
             Thread.currentThread().interrupt();
         } finally {
             dataSource.close();
@@ -127,7 +128,6 @@ public final class DatabaseService implements AutoCloseable {
             }
 
             return result;
-
         } catch (SQLException | RuntimeException | Error e) {
             try {
                 connection.rollback();

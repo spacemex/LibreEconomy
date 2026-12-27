@@ -101,8 +101,10 @@ public final class TransactionRepository {
             statement.setString(1, transaction.transactionId().toString());
             statement.setString(2, transaction.type().name());
             statement.setLong(3, transaction.amount());
+
             bindAccount(statement, 4, transaction.source());
             bindAccount(statement, 8, transaction.destination());
+
             statement.setString(12, transaction.context().origin().name());
             statement.setString(13, transaction.context().initiator());
             statement.setString(14, transaction.context().reason());
@@ -120,6 +122,7 @@ public final class TransactionRepository {
             statement.setNull(index + 1, Types.VARCHAR);
             statement.setNull(index + 2, Types.BIGINT);
             statement.setNull(index + 3, Types.BIGINT);
+
             return;
         }
 
@@ -193,11 +196,8 @@ public final class TransactionRepository {
     }
 
     private EconomyTransaction readTransaction(ResultSet result) throws SQLException {
-        return new EconomyTransaction(UUID.fromString(result.getString("transaction_id")),
-                TransactionType.valueOf(result.getString("transaction_type")),
-                result.getLong("amount"), readAccount(result, "source"), readAccount(result, "destination"),
-                new TransactionContext(TransactionContext.Origin.valueOf(result.getString("origin")),
-                        result.getString("initiator"), result.getString("reason")),
+        return new EconomyTransaction(UUID.fromString(result.getString("transaction_id")), TransactionType.valueOf(result.getString("transaction_type")), result.getLong("amount"), readAccount(result, "source"),
+                readAccount(result, "destination"), new TransactionContext(TransactionContext.Origin.valueOf(result.getString("origin")), result.getString("initiator"), result.getString("reason")),
                 Instant.ofEpochMilli(result.getLong("created_at")));
     }
 
@@ -208,8 +208,7 @@ public final class TransactionRepository {
             return null;
         }
 
-        return new AccountChange(UUID.fromString(uuid), AccountType.valueOf(result.getString(prefix + "_account")),
-                result.getLong(prefix + "_before"), result.getLong(prefix + "_after"));
+        return new AccountChange(UUID.fromString(uuid), AccountType.valueOf(result.getString(prefix + "_account")), result.getLong(prefix + "_before"), result.getLong(prefix + "_after"));
     }
 
     public List<EconomyTransaction> findByPlayer(UUID playerId, AccountType type, int limit) throws SQLException {

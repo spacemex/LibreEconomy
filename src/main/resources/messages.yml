@@ -16,13 +16,10 @@ balance:
   other: "&e{player}&7's balance is &a{balance}&7."
 
 payment:
-
   sent: "&7You paid &e{player} &a{amount}&7."
   received: "&7You received a payment of &a{amount} &7from &e{player}&7."
-
   minimum: "&cThe minimum payment is {amount}."
   maximum: "&cThe maximum payment is {amount}."
-
   ignore-self: "&cYou cannot ignore yourself."
 
   status:
@@ -108,16 +105,12 @@ result:
   preference-disabled: "&cThis payment preference cannot be changed."
 
 bank:
-
   invalid-account: "&cUnknown account type: {account}."
-
   balance:
     header: "&6&lYour Personal Accounts"
     account: "&7{account}: &a{balance}"
-
   transfer:
     success: "&7Transferred &a{amount} &7from &e{source} &7to &e{destination}&7."
-
   history:
     header: "&6&lTransaction History &8- &e{account}"
     empty: "&7There are no recorded transactions."
@@ -127,7 +120,6 @@ bank:
 # ==========================================================
 #                      Banking GUI
 # ==========================================================
-
 gui:
   loading: "&eLoading..."
   disabled: "&cDisabled"

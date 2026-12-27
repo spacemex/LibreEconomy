@@ -1,4 +1,4 @@
-package com.github.spacemex.libreeconomy.model;
+package com.github.spacemex.libreeconomy.config.policy;
 
 import com.github.spacemex.libreeconomy.api.AccountType;
 
@@ -7,14 +7,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public record PaymentPolicy(boolean enabled, boolean requireChecking, long minimumPayment,
-                            long maximumPayment, boolean allowOfflinePayments, boolean allowOverdraftPayments,
-                            boolean honorIgnoredList, boolean allowPlayerToggle, boolean defaultAcceptPayments,
+public record PaymentPolicy(boolean enabled, boolean requireChecking, long minimumPayment, long maximumPayment,
+                            boolean allowOfflinePayments, boolean allowOverdraftPayments, boolean honorIgnoredList,
+                            boolean allowPlayerToggle, boolean defaultAcceptPayments,
                             boolean allowPlayerAccountSelection, AccountType defaultPaymentAccount,
                             Set<AccountType> enabledAccounts) {
 
     public PaymentPolicy {
         Objects.requireNonNull(defaultPaymentAccount);
+
         enabledAccounts = Set.copyOf(enabledAccounts);
 
         if (minimumPayment <= 0L) {

@@ -7,6 +7,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,14 +18,7 @@ public final class PayCommand implements TabExecutor {
 
     private static final String PREFERENCES_PERMISSION = "libre-economy.command.pay.preferences";
 
-    private static final List<String> PREFERENCE_COMMANDS = List.of(
-            "toggle",
-            "ignore",
-            "unignore",
-            "ignored",
-            "settings",
-            "account"
-    );
+    private static final List<String> PREFERENCE_COMMANDS = List.of("toggle", "ignore", "unignore", "ignored", "settings", "account");
 
     private static final int PAGE_SIZE = 10;
 
@@ -37,14 +31,16 @@ public final class PayCommand implements TabExecutor {
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         if (!(sender instanceof Player player)) {
             context.messages.send(sender, "general.player-only");
+
             return true;
         }
 
         if (args.length == 0) {
             sendUsage(player);
+
             return true;
         }
 
@@ -58,6 +54,7 @@ public final class PayCommand implements TabExecutor {
             case "send" -> {
                 if (args.length != 3) {
                     sendUsage(player);
+
                     return true;
                 }
 
@@ -66,6 +63,7 @@ public final class PayCommand implements TabExecutor {
             case "toggle" -> {
                 if (args.length != 1) {
                     sendUsage(player);
+
                     return true;
                 }
 
@@ -75,6 +73,7 @@ public final class PayCommand implements TabExecutor {
             case "ignore", "unignore" -> {
                 if (args.length != 2) {
                     sendUsage(player);
+
                     return true;
                 }
 
@@ -84,6 +83,7 @@ public final class PayCommand implements TabExecutor {
             case "settings" -> {
                 if (args.length != 1) {
                     sendUsage(player);
+
                     return true;
                 }
 
@@ -93,6 +93,7 @@ public final class PayCommand implements TabExecutor {
             default -> {
                 if (args.length != 2) {
                     sendUsage(player);
+
                     return true;
                 }
 
@@ -110,6 +111,7 @@ public final class PayCommand implements TabExecutor {
             amount = context.parseAmount(input, false);
         } catch (IllegalArgumentException | ArithmeticException e) {
             context.messages.send(player, "general.invalid-amount");
+
             return;
         }
 
@@ -120,53 +122,54 @@ public final class PayCommand implements TabExecutor {
         }
 
         UUID senderId = player.getUniqueId();
+
         String senderName = player.getName();
 
         if (senderId.equals(target.id())) {
             context.messages.send(player, "general.self-payment");
+
             return;
         }
 
         context.complete(player, payments.payAsync(senderId, target.id(), amount), result -> {
-                    if (!result.isSuccess()) {
-                        sendPaymentFailure(player, result);
-                        return;
-                    }
+            if (!result.isSuccess()) {
+                sendPaymentFailure(player, result);
 
-                    String formatted = context.currency.format(amount);
+                return;
+            }
 
-                    context.messages.send(player, "payment.sent", "player", target.name(), "amount", formatted);
+            String formatted = context.currency.format(amount);
 
-                    var recipient = context.plugin.getServer().getPlayer(target.id());
-                    if (recipient != null) {
-                        context.messages.send(recipient, "payment.received", "player", senderName, "amount", formatted);
-                    }
-                }
-        );
+            context.messages.send(player, "payment.sent", "player", target.name(), "amount", formatted);
+
+            var recipient = context.plugin.getServer().getPlayer(target.id());
+
+            if (recipient != null) {
+                context.messages.send(recipient, "payment.received", "player", senderName, "amount", formatted);
+            }
+        });
     }
 
     private void sendPaymentFailure(Player player, EconomyResult result) {
         var policy = payments.getPolicy();
 
         switch (result) {
-            case PAYMENT_BELOW_MINIMUM ->
-                    context.messages.send(player, "payment.minimum", "amount", context.currency.format(policy.minimumPayment()));
-            case PAYMENT_ABOVE_MAXIMUM ->
-                    context.messages.send(player, "payment.maximum", "amount", context.currency.format(policy.maximumPayment()));
+            case PAYMENT_BELOW_MINIMUM -> context.messages.send(player, "payment.minimum", "amount", context.currency.format(policy.minimumPayment()));
+            case PAYMENT_ABOVE_MAXIMUM -> context.messages.send(player, "payment.maximum", "amount", context.currency.format(policy.maximumPayment()));
             default -> context.messages.sendResult(player, result);
         }
     }
 
     private void toggle(Player player) {
         context.complete(player, payments.togglePaymentsAsync(player.getUniqueId()), result -> {
-                    if (!result.isSuccess()) {
-                        context.messages.sendResult(player, result.result());
-                        return;
-                    }
+            if (!result.isSuccess()) {
+                context.messages.sendResult(player, result.result());
 
-                    context.messages.send(player, result.acceptsPayments() ? "payment.toggle.enabled" : "payment.toggle.disabled");
-                }
-        );
+                return;
+            }
+
+            context.messages.send(player, result.acceptsPayments() ? "payment.toggle.enabled" : "payment.toggle.disabled");
+        });
     }
 
     private void setIgnored(Player player, String targetName, boolean ignored) {
@@ -188,6 +191,7 @@ public final class PayCommand implements TabExecutor {
         }
 
         UUID targetId = target.id();
+
         String resolvedName = target.name();
 
         if (player.getUniqueId().equals(targetId)) {
@@ -197,40 +201,41 @@ public final class PayCommand implements TabExecutor {
         }
 
         context.complete(player, payments.setIgnoredAsync(player.getUniqueId(), targetId, ignored), result -> {
-                    if (!result.isSuccess()) {
-                        context.messages.sendResult(player, result);
-                        return;
-                    }
+            if (!result.isSuccess()) {
+                context.messages.sendResult(player, result);
 
-                    context.messages.send(player, ignored ? "payment.ignore.added" : "payment.ignore.removed", "player", resolvedName);
-                }
-        );
+                return;
+            }
+
+            context.messages.send(player, ignored ? "payment.ignore.added" : "payment.ignore.removed", "player", resolvedName);
+        });
     }
 
     private void showSettings(Player player) {
         context.complete(player, payments.getPreferencesAsync(player.getUniqueId()), optional -> {
-                    if (optional.isEmpty()) {
-                        context.messages.send(player, "result.account-not-found");
-                        return;
-                    }
+            if (optional.isEmpty()) {
+                context.messages.send(player, "result.account-not-found");
 
-                    var preferences = optional.get();
-                    var policy = payments.getPolicy();
+                return;
+            }
 
-                    boolean accepts = !policy.allowPlayerToggle() || preferences.acceptsPayments();
+            var preferences = optional.get();
+            var policy = payments.getPolicy();
 
-                    context.messages.send(player, "payment.settings.header");
-                    context.messages.send(player, "payment.settings.accepting", "status", status(accepts));
-                    context.messages.send(player, "payment.settings.ignored-count", "count", Integer.toString(preferences.ignoredPlayers().size()));
-                    context.messages.send(player, "payment.settings.ignore-enforcement", "status", status(policy.honorIgnoredList()));
-                    context.messages.send(player, "payment.settings.source", "account", preferences.paymentAccount().name());
-                }
-        );
+            boolean accepts = !policy.allowPlayerToggle() || preferences.acceptsPayments();
+
+            context.messages.send(player, "payment.settings.header");
+            context.messages.send(player, "payment.settings.accepting", "status", status(accepts));
+            context.messages.send(player, "payment.settings.ignored-count", "count", Integer.toString(preferences.ignoredPlayers().size()));
+            context.messages.send(player, "payment.settings.ignore-enforcement", "status", status(policy.honorIgnoredList()));
+            context.messages.send(player, "payment.settings.source", "account", preferences.paymentAccount().name());
+        });
     }
 
     private void showIgnored(Player player, String[] args) {
         if (args.length > 2) {
             sendUsage(player);
+
             return;
         }
 
@@ -242,46 +247,48 @@ public final class PayCommand implements TabExecutor {
             if (page < 1) {
                 throw new IllegalArgumentException();
             }
-
         } catch (IllegalArgumentException e) {
             context.messages.send(player, "payment.ignore.invalid-page");
+
             return;
         }
 
         context.complete(player, payments.getPreferencesAsync(player.getUniqueId()), optional -> {
-                    if (optional.isEmpty()) {
-                        context.messages.send(player, "result.account-not-found");
-                        return;
-                    }
+            if (optional.isEmpty()) {
+                context.messages.send(player, "result.account-not-found");
 
-                    List<UUID> ignored = optional.get().ignoredPlayers();
+                return;
+            }
 
-                    if (ignored.isEmpty()) {
-                        context.messages.send(player, "payment.ignore.empty");
-                        return;
-                    }
+            List<UUID> ignored = optional.get().ignoredPlayers();
 
-                    int pages = (int) Math.ceil(ignored.size() / (double) PAGE_SIZE);
+            if (ignored.isEmpty()) {
+                context.messages.send(player, "payment.ignore.empty");
 
-                    if (page > pages) {
-                        context.messages.send(player, "payment.ignore.invalid-page");
-                        return;
-                    }
+                return;
+            }
 
-                    int start = (page - 1) * PAGE_SIZE;
-                    int end = start + Math.min(PAGE_SIZE, ignored.size() - start);
+            int pages = (int) Math.ceil(ignored.size() / (double) PAGE_SIZE);
 
-                    context.messages.send(player, "payment.ignore.header", "page", Integer.toString(page), "pages", Integer.toString(pages));
+            if (page > pages) {
+                context.messages.send(player, "payment.ignore.invalid-page");
 
-                    for (UUID id : ignored.subList(start, end)) {
-                        var offline = context.plugin.getServer().getOfflinePlayer(id);
+                return;
+            }
 
-                        String name = offline.getName();
+            int start = (page - 1) * PAGE_SIZE;
+            int end = start + Math.min(PAGE_SIZE, ignored.size() - start);
 
-                        context.messages.send(player, "payment.ignore.entry", "player", name == null ? id.toString() : name);
-                    }
-                }
-        );
+            context.messages.send(player, "payment.ignore.header", "page", Integer.toString(page), "pages", Integer.toString(pages));
+
+            for (UUID id : ignored.subList(start, end)) {
+                var offline = context.plugin.getServer().getOfflinePlayer(id);
+
+                String name = offline.getName();
+
+                context.messages.send(player, "payment.ignore.entry", "player", name == null ? id.toString() : name);
+            }
+        });
     }
 
     private String status(boolean enabled) {
@@ -293,7 +300,7 @@ public final class PayCommand implements TabExecutor {
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+    public List<String> onTabComplete(@NonNull CommandSender sender, @NonNull Command command, @NonNull String alias, String @NonNull [] args) {
         if (!(sender instanceof Player)) {
             return List.of();
         }
@@ -312,91 +319,60 @@ public final class PayCommand implements TabExecutor {
             }
 
             String prefix = args[0].toLowerCase(Locale.ROOT);
+
             return options.stream().filter(option -> option.toLowerCase(Locale.ROOT).startsWith(prefix)).distinct().sorted(String.CASE_INSENSITIVE_ORDER).toList();
         }
 
         if (args.length == 2) {
             String action = args[0].toLowerCase(Locale.ROOT);
+
             boolean playerTarget = action.equals("send") || (preferences && (action.equals("ignore") || action.equals("unignore")));
+
             if (playerTarget) {
                 return context.completePlayers(args[1]).stream().filter(name -> !name.equalsIgnoreCase(sender.getName())).toList();
+
             }
             if (preferences && action.equals("account")) {
-
                 String prefix = args[1].toLowerCase(Locale.ROOT);
 
-                return payments.getPolicy()
-                        .selectableAccounts()
-                        .stream()
-                        .map(type -> type.name().toLowerCase(Locale.ROOT))
-                        .filter(name -> name.startsWith(prefix))
-                        .toList();
+                return payments.getPolicy().selectableAccounts().stream().map(type -> type.name().toLowerCase(Locale.ROOT)).filter(name -> name.startsWith(prefix)).toList();
             }
         }
 
         return List.of();
     }
 
-    private void changePaymentAccount(
-            Player player,
-            String[] args
-    ) {
-
+    private void changePaymentAccount(Player player, String[] args) {
         if (args.length == 1) {
             showSettings(player);
+
             return;
         }
 
         if (args.length != 2) {
             sendUsage(player);
+
             return;
         }
 
         AccountType type;
 
         try {
-
-            type = AccountType.valueOf(
-                    args[1].toUpperCase(Locale.ROOT)
-            );
-
+            type = AccountType.valueOf(args[1].toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-
-            context.messages.send(
-                    player,
-                    "bank.invalid-account",
-                    "account", args[1]
-            );
+            context.messages.send(player, "bank.invalid-account", "account", args[1]);
 
             return;
         }
 
-        context.complete(
-                player,
+        context.complete(player, payments.setPaymentAccountAsync(player.getUniqueId(), type), result -> {
+            if (!result.isSuccess()) {
+                context.messages.sendResult(player, result);
 
-                payments.setPaymentAccountAsync(
-                        player.getUniqueId(),
-                        type
-                ),
+                return;
+            }
 
-                result -> {
-
-                    if (!result.isSuccess()) {
-
-                        context.messages.sendResult(
-                                player,
-                                result
-                        );
-
-                        return;
-                    }
-
-                    context.messages.send(
-                            player,
-                            "payment.account.changed",
-                            "account", type.name()
-                    );
-                }
-        );
+            context.messages.send(player, "payment.account.changed", "account", type.name());
+        });
     }
 }

@@ -26,7 +26,7 @@ public final class LocalEconomy implements Economy {
     public LocalEconomy(LibreEconomy plugin) {
         this.plugin = Objects.requireNonNull(plugin);
         this.economy = Objects.requireNonNull(plugin.getEconomyService());
-        this.currency = CurrencyFormat.fromConfig(plugin.getConfig());
+        this.currency = plugin.getEconomyConfig().currency();
     }
 
     @Override
@@ -78,6 +78,7 @@ public final class LocalEconomy implements Economy {
             return economy.hasAccount(player.getUniqueId());
         } catch (SQLException e) {
             logFailure("hasAccount", player, e);
+
             return false;
         }
     }
@@ -107,6 +108,7 @@ public final class LocalEconomy implements Economy {
             return economy.createAccount(player.getUniqueId());
         } catch (SQLException e) {
             logFailure("createPlayerAccount", player, e);
+
             return false;
         }
     }
@@ -135,9 +137,9 @@ public final class LocalEconomy implements Economy {
 
         try {
             return Money.toDouble(economy.getBalance(player.getUniqueId()));
-
         } catch (SQLException e) {
             logFailure("getBalance", player, e);
+
             throw new IllegalStateException("Unable to retrieve economy balance", e);
         }
     }
@@ -165,13 +167,13 @@ public final class LocalEconomy implements Economy {
 
         try {
             long minor = validateAmount(amount);
-            return economy.has(player.getUniqueId(), AccountType.WALLET, minor);
 
+            return economy.has(player.getUniqueId(), AccountType.WALLET, minor);
         } catch (IllegalArgumentException | ArithmeticException e) {
             return false;
-
         } catch (SQLException e) {
             logFailure("has", player, e);
+
             return false;
         }
     }
@@ -316,8 +318,7 @@ public final class LocalEconomy implements Economy {
 
             var transactionContext = TransactionContext.vault();
 
-            var result = deposit ? economy.depositDetailed(playerId, AccountType.WALLET, minor, transactionContext)
-                    : economy.withdrawDetailed(playerId, AccountType.WALLET, minor, transactionContext);
+            var result = deposit ? economy.depositDetailed(playerId, AccountType.WALLET, minor, transactionContext) : economy.withdrawDetailed(playerId, AccountType.WALLET, minor, transactionContext);
 
             if (!result.isSuccess()) {
                 return failure(result.balance(), getErrorMessage(result.result()));
@@ -352,6 +353,7 @@ public final class LocalEconomy implements Economy {
             return economy.getBalance(player.getUniqueId());
         } catch (SQLException e) {
             logFailure("getBalanceSafely", player, e);
+
             return 0L;
         }
     }

@@ -45,6 +45,7 @@ public final class PlayerConnectionListener implements Listener {
         economy.getOrCreateAccountAsync(playerId).whenComplete((account, throwable) -> {
             if (throwable != null) {
                 logger.log(Level.SEVERE, "Failed to initialize account for " + playerId, throwable);
+
                 return;
             }
 

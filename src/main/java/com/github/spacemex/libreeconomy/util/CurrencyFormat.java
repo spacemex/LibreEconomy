@@ -7,12 +7,7 @@ public record CurrencyFormat(String symbol, String singular, String plural, bool
     public static CurrencyFormat fromConfig(FileConfiguration config) {
         String path = "Economy.Currency.";
 
-        return new CurrencyFormat(
-                config.getString(path + "symbol", "$"),
-                config.getString(path + "singular", "Dollar"),
-                config.getString(path + "plural", "Dollars"),
-                config.getBoolean(path + "suffix", false)
-        );
+        return new CurrencyFormat(config.getString(path + "symbol", "$"), config.getString(path + "singular", "Dollar"), config.getString(path + "plural", "Dollars"), config.getBoolean(path + "suffix", false));
     }
 
     public String format(long amount) {

@@ -107,10 +107,8 @@ final class PaymentPreferenceRepository {
                 """;
 
         try (var statement = connection.prepareStatement(sql)) {
-
             statement.setString(1, senderId.toString());
             statement.setString(2, receiverId.toString());
-
             statement.setString(3, receiverId.toString());
             statement.setString(4, senderId.toString());
 
@@ -180,11 +178,7 @@ final class PaymentPreferenceRepository {
      * The caller must hold the player's account lock when
      * resolving preferences for a monetary transaction.
      */
-    AccountType getPaymentAccount(
-            Connection connection,
-            UUID playerId
-    ) throws SQLException {
-
+    AccountType getPaymentAccount(Connection connection, UUID playerId) throws SQLException {
         String sql = """
                 SELECT account_type
                 FROM payment_source
@@ -192,7 +186,6 @@ final class PaymentPreferenceRepository {
                 """;
 
         try (var statement = connection.prepareStatement(sql)) {
-
             statement.setString(1, playerId.toString());
 
             try (var result = statement.executeQuery()) {
