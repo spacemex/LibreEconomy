@@ -14,37 +14,37 @@ Vault is not required when using the native API.
 
 ## Adding the Dependency
 
-LibreEconomy is not currently distributed through a
-public Maven repository.
-
-Build LibreEconomy from source and copy its compiled
-plugin JAR into your project's `libs` directory.
-
-```text
-ExamplePlugin/
-├── build.gradle.kts
-├── libs/
-│   └── LibreEconomy-1.0-Release+26.1.jar
-└── src/
-    └── main/
-```
+The LibreEconomy API is published to Maven Central.
 
 ### Gradle Kotlin DSL
 
-Add the following to your existing dependencies block:
-
 ```kotlin
+repositories {
+    mavenCentral()
+}
+
 dependencies {
-    compileOnly(
-        files("libs/LibreEconomy-1.0-Release+26.1.jar")
-    )
+    compileOnly("io.github.spacemex:libreeconomy-api:1.0.0")
 }
 ```
 
-Adjust the filename to match the LibreEconomy version
-you are developing against.
+### Maven
 
-Do not shade or relocate LibreEconomy into your plugin.
+```xml
+<dependency>
+    <groupId>io.github.spacemex</groupId>
+    <artifactId>libreeconomy-api</artifactId>
+    <version>1.0.0</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+The API artifact contains public interfaces, data models,
+transaction metadata, and monetary conversion utilities.
+
+It does not contain the server plugin implementation.
+
+Do not shade or relocate the API into your plugin.
 
 LibreEconomy must be installed separately on the
 Minecraft server.
@@ -303,9 +303,6 @@ LibreEconomy is enabled.
 
 Do not continue submitting operations through retained
 service references after LibreEconomy has been disabled.
-
-The current API is not distributed as a separate
-standalone Maven artifact.
 
 Compatibility should be verified when upgrading
 LibreEconomy.

@@ -1,5 +1,10 @@
 # LibreEconomy
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.spacemex/libreeconomy-api)](https://central.sonatype.com/artifact/io.github.spacemex/libreeconomy-api)
+[![License](https://img.shields.io/github/license/spacemex/LibreEconomy)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/spacemex/LibreEconomy)](https://github.com/spacemex/LibreEconomy/releases)
+[![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
+
 LibreEconomy is a standalone economy plugin for Minecraft servers,
 providing personal banking, configurable financial policies,
 player payments, and a native developer API.
@@ -242,6 +247,56 @@ PaymentAPI payments = Bukkit.getServicesManager()
 
 Both services are independent of Vault.
 
+### Maven Central
+
+The LibreEconomy API is available through Maven Central
+as a standalone Java library.
+
+#### Gradle Kotlin DSL
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly("io.github.spacemex:libreeconomy-api:1.0.0")
+}
+```
+
+#### Gradle Groovy DSL
+
+```groovy
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'io.github.spacemex:libreeconomy-api:1.0.0'
+}
+```
+
+#### Maven
+
+```xml
+<dependency>
+    <groupId>io.github.spacemex</groupId>
+    <artifactId>libreeconomy-api</artifactId>
+    <version>1.0.0</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+The API library contains no external library dependencies.
+
+Do not shade or relocate the API into your plugin.
+
+Install the LibreEconomy server plugin separately and
+declare the appropriate plugin dependency in plugin.yml.
+
+See the [Developer Guide](docs/api/GETTING_STARTED.md)
+for integration instructions.
+
 ### Monetary Representation
 
 All native API monetary amounts use minor currency units,
@@ -335,11 +390,23 @@ Generated documentation is available at:
 
 ## Project Status
 
-LibreEconomy is being prepared for its initial public release.
+LibreEconomy 1.0.0 is the initial public release.
 
-The native API, banking system, player payments, and optional
-integrations are implemented. Public Maven distribution and
-additional developer documentation are planned.
+The standalone developer API is distributed through
+Maven Central.
+
+The server plugin includes the native API and does not
+require administrators to install a separate API JAR.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development
+guidelines and contribution requirements.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for vulnerability reporting
+guidelines and security considerations.
 
 ## Author
 

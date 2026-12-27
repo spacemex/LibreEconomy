@@ -67,10 +67,10 @@ chmod +x gradlew
 
 Build artifacts are generated in `build/libs/`.
 
-For version 1.0-Release targeting Minecraft 26.1, the expected
+For version 1.0.0 targeting Minecraft 26.1, the expected
 plugin artifact is:
 
-`LibreEconomy-1.0-Release+26.1.jar`
+`LibreEconomy-1.0.0+26.1.jar`
 
 Do not install the sources JAR on your Minecraft server.
 

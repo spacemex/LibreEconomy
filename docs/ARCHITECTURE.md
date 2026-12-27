@@ -4,6 +4,28 @@ LibreEconomy uses a layered architecture that separates public
 interfaces, business rules, database persistence, configuration,
 and presentation.
 
+## Gradle Modules
+
+LibreEconomy consists of two Gradle projects.
+
+| Module | Responsibility |
+|--------|----------------|
+| Root project | Minecraft server plugin implementation |
+| api | Standalone public developer API |
+
+The API module contains the public interfaces, shared
+data models, transaction types, and Money utility.
+
+It has no external library dependencies.
+
+The root project embeds the compiled API classes into
+the distributed server plugin JAR.
+
+Only the API module is published to Maven Central.
+
+Third-party plugins should consume the API using a
+compile-only or provided dependency.
+
 ## Design Objectives
 
 - Operate independently of optional economy integrations.

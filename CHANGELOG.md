@@ -4,6 +4,17 @@ All notable changes to LibreEconomy will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
+#### Distribution
+
+- Standalone developer API module.
+- Maven Central distribution.
+- Signed API, sources, and JavaDoc artifacts.
+- Embedded API classes in the server plugin.
+- Public source code repository.
+- Complete administrator and developer documentation.
+
 ### Added
 
 #### Core Economy
