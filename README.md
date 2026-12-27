@@ -313,6 +313,15 @@ Generated documentation is available at:
 - [Database Storage](docs/DATABASE.md)
 - [Graphical Interface](docs/GUI.md)
 
+### Developers
+
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Getting Started](docs/api/GETTING_STARTED.md)
+- [Economy API](docs/api/ECONOMY_API.md)
+- [Payment API](docs/api/PAYMENT_API.md)
+- [Transactions and Auditing](docs/api/TRANSACTIONS.md)
+- [Thread Safety](docs/api/THREAD_SAFETY.md)
+
 ## Project Status
 
 LibreEconomy is being prepared for its initial public release.
