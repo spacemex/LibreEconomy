@@ -39,6 +39,9 @@ tasks.withType<Jar>().configureEach {
 }
 
 mavenPublishing {
+    publishToMavenCentral(automaticRelease = false)
+    signAllPublications()
+
     configure(
         JavaLibrary(
             javadocJar = JavadocJar.Javadoc(),
