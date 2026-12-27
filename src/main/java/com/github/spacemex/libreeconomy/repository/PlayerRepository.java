@@ -492,7 +492,6 @@ public final class PlayerRepository {
      * @param receiverId  the destination account owner's UUID
      * @param destination the destination account type
      * @param amount      the positive transfer amount in minor units
-     * @param context     transaction audit metadata
      * @return a future containing the transfer result
      * @see #transfer(UUID, AccountType, UUID, AccountType, long, TransactionContext)
      */
@@ -506,6 +505,7 @@ public final class PlayerRepository {
      * <p>The transaction commits only when the transfer succeeds.
      * Voluntary payment preferences are not evaluated.</p>
      *
+     * Will Throw SQLException if the database operation fails
      * @param senderId    the source account owner's UUID
      * @param source      the source account type
      * @param receiverId  the destination account owner's UUID
@@ -513,7 +513,6 @@ public final class PlayerRepository {
      * @param amount      the positive transfer amount in minor units
      * @param context     transaction audit metadata
      * @return the transfer result
-     * @throws SQLException if the database operation fails
      */
     public CompletableFuture<EconomyResult> transferAsync(UUID senderId, AccountType source, UUID receiverId, AccountType destination, long amount, TransactionContext context) {
         return database.transactionAsync(transferTask(senderId, source, receiverId, destination, amount, context), EconomyResult::isSuccess);
