@@ -166,6 +166,10 @@ public final class BankCommand implements TabExecutor {
      */
     private void showBalance(Player player) {
         context.complete(player, banking.getAccountAsync(player.getUniqueId()), account -> {
+            if (!context.requirePermission(player, "libre-economy.command.bank")) {
+                return;
+            }
+
             if (account.isEmpty()) {
                 context.messages.send(player, "result.account-not-found");
 
@@ -349,6 +353,10 @@ public final class BankCommand implements TabExecutor {
         UUID playerId = player.getUniqueId();
 
         context.complete(player, banking.getHistoryAsync(playerId, filter, 10), transactions -> {
+            if (!context.requirePermission(player, "libre-economy.command.bank")) {
+                return;
+            }
+
             if (transactions.isEmpty()) {
                 context.messages.send(player, "bank.history.empty");
 

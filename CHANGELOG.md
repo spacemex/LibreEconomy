@@ -115,3 +115,10 @@ All notable changes to LibreEconomy will be documented in this file.
 - Improved recovery from unexpected interest processing failures.
 - Improved isolation of offline interest permission provider failures.
 - Explicitly configured transaction isolation for remote databases.
+- Fixed custom GUI transfers retaining authorization after
+  their originating button permission was revoked.
+- Added stale-action validation for deferred GUI interactions.
+- Improved handling of rejected GUI scheduler submissions.
+- Improved permission validation when reopening banking menus.
+- Revalidated permissions before displaying asynchronous
+  read-only command results.

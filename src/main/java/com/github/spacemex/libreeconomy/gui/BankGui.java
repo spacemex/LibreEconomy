@@ -104,12 +104,13 @@ public final class BankGui implements Listener, AutoCloseable {
     private record Transfer(AccountType source, AccountType destination, AccountType back) {}
 
     /**
-     * Represents a custom transfer awaiting monetary input.
+     * Represents a pending custom monetary transfer.
      *
-     * @param transfer the selected personal banking transfer
-     * @param created  the monotonic creation timestamp in nanoseconds
+     * @param transfer   the selected transfer
+     * @param created    monotonic creation timestamp in nanoseconds
+     * @param permission the permission required by the originating button
      */
-    private record Pending(Transfer transfer, long created) {}
+    private record Pending(Transfer transfer, long created, String permission) {}
 
     /**
      * Initializes the personal banking GUI.
@@ -326,7 +327,8 @@ public final class BankGui implements Listener, AutoCloseable {
                             return;
 
                         }
-                        pending.put(player.getUniqueId(), new Pending(transfer, System.nanoTime()));
+
+                        pending.put(player.getUniqueId(), new Pending(transfer, System.nanoTime(), b.item().permission()));
 
                         player.closeInventory();
 
@@ -370,16 +372,26 @@ public final class BankGui implements Listener, AutoCloseable {
 
             return;
         }
+
+        if (!selection.permission().isBlank() && !player.hasPermission(selection.permission())) {
+            pending.remove(id);
+            messages.send(player, "general.no-permission");
+
+            return;
+        }
+
         if (amount <= 0) {
             messages.send(player, "general.invalid-amount");
 
             return;
         }
+
         if (inFlight.contains(id)) {
             messages.send(player, "gui.busy");
 
             return;
         }
+
         pending.remove(id);
 
         execute(player, null, selection.transfer(), amount);
@@ -572,6 +584,10 @@ public final class BankGui implements Listener, AutoCloseable {
      * @param player the preference owner
      */
     private void openSettings(Player player) {
+        if (closed || !permitted(player)) {
+            return;
+        }
+
         if (!canSettings(player)) {
             messages.send(player, "general.no-permission");
 
@@ -708,6 +724,10 @@ public final class BankGui implements Listener, AutoCloseable {
      * @param callback the account-aware menu rendering callback
      */
     private void loadAccount(Player player, String name, Map<String, String> values, BiConsumer<GuiManager.Menu, PlayerAccount> callback) {
+        if (closed || !permitted(player)) {
+            return;
+        }
+
         var menu = gui.open(player, layouts.get(name), values);
 
         loading(player, menu, name);
@@ -835,6 +855,10 @@ public final class BankGui implements Listener, AutoCloseable {
      * @param <T>       the operation result type
      */
     private <T> void operate(Player player, GuiManager.Menu menu, Supplier<CompletableFuture<T>> operation, Consumer<T> success) {
+        if (closed || !permitted(player)) {
+            return;
+        }
+
         UUID id = player.getUniqueId();
 
         if (!inFlight.add(id)) {

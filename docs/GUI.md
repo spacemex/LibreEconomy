@@ -421,6 +421,18 @@ clears the player's pending selection.
 
 A successfully submitted selection is consumed.
 
+Pending custom transfers retain the additional permission
+requirement of their originating GUI button.
+
+The permission is evaluated again when the player submits
+their custom amount.
+
+If the permission has been revoked, the pending selection
+is discarded.
+
+Already submitted financial operations are not cancelled
+by subsequent permission changes.
+
 ## Transaction History Menu
 
 Layout identifier: `history`

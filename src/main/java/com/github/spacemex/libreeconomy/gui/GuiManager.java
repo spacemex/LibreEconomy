@@ -11,6 +11,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.NonNull;
 
@@ -307,19 +308,23 @@ public final class GuiManager implements Listener, AutoCloseable {
 
         menu.queued = true;
 
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        try {
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                menu.queued = false;
+
+                if (!isCurrent(player, menu) || menu.busy || menu.actions.get(slot) != action) {
+                    return;
+                }
+
+                try {
+                    action.run();
+                } catch (RuntimeException e) {
+                    plugin.getLogger().log(Level.SEVERE, "GUI action failed", e);
+                }
+            });
+        } catch (IllegalPluginAccessException ignored) {
             menu.queued = false;
-
-            if (!isCurrent(player, menu) || menu.busy) {
-                return;
-            }
-
-            try {
-                action.run();
-            } catch (RuntimeException e) {
-                plugin.getLogger().log(Level.SEVERE, "GUI action failed", e);
-            }
-        });
+        }
     }
 
     /**

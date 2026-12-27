@@ -117,6 +117,10 @@ public final class EconomyCommand implements TabExecutor {
                     return;
                 }
 
+                if (!context.requirePermission(sender, PERMISSION + "debt")) {
+                    return;
+                }
+
                 long checking = account.get().checkingBalance();
 
                 context.messages.send(sender, "admin.debt", "player", target.name(), "amount", context.currency.formatDebt(checking));

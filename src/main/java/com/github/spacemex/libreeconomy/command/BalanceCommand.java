@@ -85,6 +85,14 @@ public final class BalanceCommand implements TabExecutor {
                 return;
             }
 
+            if (!context.requirePermission(sender, "libre-economy.command.balance")) {
+                return;
+            }
+
+            if (args.length == 1 && !context.requirePermission(sender, "libre-economy.command.balance.others")) {
+                return;
+            }
+
             String balance = context.currency.format(account.get().balance());
 
             context.messages.send(sender, self ? "balance.self" : "balance.other", "player", target.name(), "balance", balance);

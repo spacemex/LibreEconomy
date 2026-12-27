@@ -328,6 +328,10 @@ public final class PayCommand implements TabExecutor {
      */
     private void showSettings(Player player) {
         context.complete(player, payments.getPreferencesAsync(player.getUniqueId()), optional -> {
+            if (!context.requirePermission(player, "libre-economy.command.pay") || !context.requirePermission(player, PREFERENCES_PERMISSION)) {
+                return;
+            }
+
             if (optional.isEmpty()) {
                 context.messages.send(player, "result.account-not-found");
 
@@ -384,6 +388,10 @@ public final class PayCommand implements TabExecutor {
         }
 
         context.complete(player, payments.getPreferencesAsync(player.getUniqueId()), optional -> {
+            if (!context.requirePermission(player, "libre-economy.command.pay") || !context.requirePermission(player, PREFERENCES_PERMISSION)) {
+                return;
+            }
+
             if (optional.isEmpty()) {
                 context.messages.send(player, "result.account-not-found");
 
