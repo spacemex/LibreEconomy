@@ -1,0 +1,109 @@
+name: LibreEconomy
+prefix: "[LibreEconomy]"
+main: com.github.spacemex.libreeconomy.LibreEconomy
+version: '${plugin_version}'
+api-version: '${minecraft_version}'
+author: "Space_Mex"
+description: A Free Open Source Economy Plugin With Bank Support
+
+softdepend: [ Vault, PlaceholderAPI ]
+
+libraries:
+  - com.zaxxer:HikariCP:7.1.0
+  - org.xerial:sqlite-jdbc:3.54.1.0
+  - org.mariadb.jdbc:mariadb-java-client:4.0.0
+
+commands:
+  pay:
+    description: Send money and manage payment preferences.
+    usage: /pay
+    permission: libre-economy.command.pay
+
+  balance:
+    description: View a player's wallet balance.
+    usage: /balance [player]
+    permission: libre-economy.command.balance
+    aliases: [ bal ]
+
+  eco:
+    description: Administrative economy commands.
+    usage: /eco <give|take|set|reset|debt|forgive> <player> [amount]
+    aliases: [ economy ]
+
+  bank:
+    description: Manage your personal bank accounts.
+    usage: /bank
+    permission: libre-economy.command.bank
+    aliases: [ banking ]
+
+permissions:
+  libre-economy.*:
+    description: Grants full access to LibreEconomy.
+    default: op
+    children:
+      libre-economy.command.balance: true
+      libre-economy.command.balance.others: true
+      libre-economy.command.pay: true
+      libre-economy.command.eco.*: true
+      libre-economy.command.bank: true
+      libre-economy.banking.savings.interest: true
+      libre-economy.command.pay.preferences: true
+
+  libre-economy.command.balance:
+    description: Allows viewing your own wallet balance.
+    default: true
+
+  libre-economy.command.balance.others:
+    description: Allows viewing other players' balances.
+    default: op
+
+  libre-economy.command.pay:
+    description: Allows paying other players.
+    default: true
+
+  libre-economy.command.eco.*:
+    description: Grants all economy administration permissions.
+    default: op
+    children:
+      libre-economy.command.eco.give: true
+      libre-economy.command.eco.take: true
+      libre-economy.command.eco.set: true
+      libre-economy.command.eco.reset: true
+      libre-economy.command.eco.debt: true
+      libre-economy.command.eco.forgive: true
+
+  libre-economy.command.eco.give:
+    description: Allows depositing funds into player wallets.
+    default: op
+
+  libre-economy.command.eco.take:
+    description: Allows withdrawing funds from player wallets.
+    default: op
+
+  libre-economy.command.eco.set:
+    description: Allows directly setting wallet balances.
+    default: op
+
+  libre-economy.command.eco.reset:
+    description: Allows resetting wallet balances.
+    default: op
+
+  libre-economy.command.bank:
+    description: Allows access to personal banking.
+    default: true
+
+  libre-economy.command.eco.debt:
+    description: Allows inspecting player debt.
+    default: op
+
+  libre-economy.command.eco.forgive:
+    description: Allows forgiving player debt.
+    default: op
+
+  libre-economy.banking.savings.interest:
+    description: Allows players to receive savings interest.
+    default: false
+
+  libre-economy.command.pay.preferences:
+    description: Allows managing personal payment preferences.
+    default: true

@@ -1,0 +1,139 @@
+# Supports legacy Minecraft color codes using &.
+# Placeholders are enclosed in braces.
+
+prefix: "&8[&6LibreEconomy&8] &r"
+
+general:
+  no-permission: "&cYou do not have permission."
+  player-only: "&cOnly players can execute this command."
+  player-not-found: "&cPlayer {player} could not be found."
+  database-error: "&cAn economy database error occurred."
+  invalid-amount: "&cPlease enter a valid monetary amount."
+  self-payment: "&cYou cannot pay yourself."
+
+balance:
+  self: "&7Your balance is &a{balance}&7."
+  other: "&e{player}&7's balance is &a{balance}&7."
+
+payment:
+
+  sent: "&7You paid &e{player} &a{amount}&7."
+  received: "&7You received a payment of &a{amount} &7from &e{player}&7."
+
+  minimum: "&cThe minimum payment is {amount}."
+  maximum: "&cThe maximum payment is {amount}."
+
+  ignore-self: "&cYou cannot ignore yourself."
+
+  status:
+    enabled: "&aEnabled"
+    disabled: "&cDisabled"
+
+  toggle:
+    enabled: "&7You are now &aaccepting &7incoming payments."
+    disabled: "&7You are no longer accepting incoming payments."
+
+  account:
+    changed: "&7Your payment account is now &e{account}&7."
+
+  ignore:
+    added: "&7You are now blocking payments involving &e{player}&7."
+    removed: "&7You are no longer blocking payments involving &e{player}&7."
+    empty: "&7You have not ignored any players."
+    invalid-page: "&cInvalid ignore list page."
+    header: "&6&lIgnored Players &8- &7Page {page}/{pages}"
+    entry: "&8- &e{player}"
+
+  settings:
+    header: "&6&lPayment Preferences"
+    accepting: "&7Incoming payments: {status}"
+    ignored-count: "&7Ignored players: &e{count}"
+    ignore-enforcement: "&7Ignore list enforcement: {status}"
+    source: "&7Payment account: &e{account}"
+
+admin:
+  give: "&7Deposited &a{amount} &7into &e{player}&7's wallet."
+  take: "&7Withdrew &c{amount} &7from &e{player}&7's wallet."
+  set: "&7Set &e{player}&7's balance to &a{amount}&7."
+  reset: "&7Reset &e{player}&7's balance to &a{amount}&7."
+  debt: "&e{player}&7 has an outstanding debt of &c{amount}&7."
+  forgive: "&7Forgave &a{amount} &7of &e{player}&7's outstanding debt."
+
+usage:
+  balance: "&7Usage: &e/balance [player]"
+  pay: |-
+    &6&lPayment Commands
+    &e/pay <player> <amount>
+    &e/pay send <player> <amount>
+    &e/pay account [wallet|checking|savings]
+    &e/pay toggle
+    &e/pay ignore <player>
+    &e/pay unignore <player>
+    &e/pay ignored [page]
+    &e/pay settings
+  eco: |-
+    &6&lEconomy Administration
+    &e/eco give <player> <amount>
+    &e/eco take <player> <amount>
+    &e/eco set <player> <amount>
+    &e/eco reset <player>
+    &e/eco debt <player>
+    &e/eco forgive <player> <amount>
+  bank: |-
+    &6&lBank Commands
+    &e/bank balance
+    &e/bank deposit <checking|savings> <amount>
+    &e/bank withdraw <checking|savings> <amount>
+    &e/bank transfer <from> <to> <amount>
+    &e/bank history [account]
+    &e/bank amount <amount>
+    &e/bank cancel
+
+result:
+  success: "&aTransaction successful."
+  account-not-found: "&cThe economy account does not exist."
+  account-disabled: "&cThis account type is disabled."
+  invalid-amount: "&cThe monetary amount is invalid."
+  insufficient-funds: "&cThere are insufficient funds."
+  balance-limit: "&cThe maximum balance would be exceeded."
+  same-account: "&cCannot transfer funds to the same account."
+  conflict: "&cThe transaction could not be completed."
+  overdraft-limit: "&cThis transaction would exceed your maximum overdraft limit."
+  insufficient-debt: "&cThe requested amount exceeds the outstanding debt."
+  payments-disabled: "&cPlayer payments are currently disabled."
+  payment-rejected: "&cThe recipient cannot accept this payment."
+  payment-below-minimum: "&cThe amount is below the minimum payment."
+  payment-above-maximum: "&cThe amount exceeds the maximum payment."
+  offline-payment-disabled: "&cThe recipient must be online."
+  preference-disabled: "&cThis payment preference cannot be changed."
+
+bank:
+
+  invalid-account: "&cUnknown account type: {account}."
+
+  balance:
+    header: "&6&lYour Personal Accounts"
+    account: "&7{account}: &a{balance}"
+
+  transfer:
+    success: "&7Transferred &a{amount} &7from &e{source} &7to &e{destination}&7."
+
+  history:
+    header: "&6&lTransaction History &8- &e{account}"
+    empty: "&7There are no recorded transactions."
+    entry: "&e{type} &8| &f{amount} &8| &7{date}"
+    change: "&8  {account}: &7{before} &8-> &a{after}"
+
+# ==========================================================
+#                      Banking GUI
+# ==========================================================
+
+gui:
+  loading: "&eLoading..."
+  disabled: "&cDisabled"
+  not-applicable: "&8-"
+  busy: "&cPlease wait for your current banking operation to finish."
+  custom-prompt: "&7Transfer from &e{source} &7to &e{destination}&7. Type &e/bank amount <amount> &7within 60 seconds, or &e/bank cancel &7to cancel."
+  no-pending: "&cNo active transfer amount selection. Open /bank to start again."
+  cancelled: "&7Custom transfer selection cancelled."
+  unavailable: "&cThe banking GUI is unavailable. Use /bank balance or the other banking commands."

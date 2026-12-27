@@ -1,0 +1,226 @@
+# ==========================================================
+#                     LibreEconomy
+#               Developed by Space_Mex
+# ==========================================================
+#
+# Monetary values in this configuration use major units.
+# For example, 500.00 represents $500.00.
+#
+# Internally, LibreEconomy stores money as whole minor units
+# to prevent floating-point precision errors.
+#
+# ==========================================================
+
+# ==========================================================
+#                   Optional Integrations
+# ==========================================================
+
+Integrations:
+
+  Vault:
+
+    # Register LibreEconomy as a Vault economy provider
+    # when Vault is installed.
+    #
+    # Disabling this does not affect LibreEconomy's
+    # native API, commands, or banking system.
+    enabled: true
+
+  PlaceholderAPI:
+
+    # Enable the internal LibreEconomy placeholder expansion.
+    enabled: true
+
+    # How frequently requested player data can be refreshed.
+    # Database operations execute asynchronously.
+    refresh-seconds: 5
+
+    # Maximum number of cached player snapshots.
+    maximum-cache-entries: 2048
+
+    # Returned when data has not loaded or an account
+    # does not exist.
+    unavailable-value: "N/A"
+
+Economy:
+
+  Settings:
+
+    # Enable personal savings accounts.
+    savings: true
+
+    # Enable personal checking accounts.
+    checking: true
+
+    # Starting wallet balance for newly created accounts.
+    # Changing this does not affect existing accounts.
+    first-join-balance: 500.00
+
+  # --------------------------------------------------------
+  # Currency formatting
+  # --------------------------------------------------------
+
+  Currency:
+
+    symbol: "$"
+    singular: "Dollar"
+    plural: "Dollars"
+
+    # Whether the currency symbol appears after the amount.
+    suffix: false
+
+  # ========================================================
+  #                   Player Payments
+  # ========================================================
+
+  Payments:
+    # Enable voluntary player-to-player payments.
+    # Does not affect ordinary economy API transfers.
+    enabled: true
+
+    # Require payments to originate from checking accounts.
+    # Otherwise, payments originate from the player's wallet.
+    require-checking: false
+
+    # Minimum amount permitted per payment.
+    min-pay-amount: 0.01
+
+    # Maximum amount permitted per payment.
+    # -1 disables the maximum.
+    max-pay-amount: -1
+
+    # Allow payments to players who are offline.
+    allow-offline-payments: true
+
+    # Allow payments originating from checking accounts
+    # to incur overdraft debt and applicable fees.
+    allow-overdraft-payments: true
+
+    # Prevent payments when either player has ignored
+    # the other player.
+    honor-ignored-list: true
+
+    # Allow players to enable or disable incoming payments.
+    # When disabled, saved acceptance preferences are ignored.
+    allow-player-toggle: true
+
+    # Default incoming payment preference for players
+    # who have not explicitly chosen a preference.
+    default-accept-payments: true
+
+    # Allow players to select their preferred payment account.
+    allow-player-account-selection: true
+
+    # Default account used when no valid preference exists.
+    # WALLET, CHECKING or SAVINGS
+    default-payment-account: WALLET
+
+  # --------------------------------------------------------
+  # Personal banking
+  # --------------------------------------------------------
+
+  Banking:
+
+    Checking:
+
+      # Allow players to borrow money through their checking
+      # account when insufficient funds are available.
+      allow-overdraft: true
+
+      # Maximum outstanding debt permitted before applying
+      # the fee for a new overdraft transaction.
+      #
+      # This is a soft limit. Overdraft fees may cause
+      # outstanding debt to exceed this value.
+      max-overdraft: 10000.00
+
+      # Fee charged whenever a checking account withdrawal
+      # results in a negative balance.
+      #
+      # Set to 0.00 to disable overdraft fees.
+      overdraft-fee: 100.00
+
+      # Automatically recover outstanding checking debt
+      # from incoming wallet funds.
+      #
+      # Applies to:
+      #   - API deposits
+      #   - Vault deposits
+      #   - Incoming player payments
+      #   - Eligible transfers into the wallet
+      #
+      # Does not apply to:
+      #   - Administrative balance SET operations
+      #   - Transfers from personal checking to wallet
+      #
+      # Collection cannot exceed the incoming amount.
+      attempt-auto-collect: true
+
+    Savings:
+
+      # Enable periodic savings interest.
+      allow-interest: true
+
+      # Require libre-economy.banking.savings.interest.
+      require-permission: true
+
+      # Only allow online players to earn interest.
+      enforce-online-only: false
+
+      # Percentage awarded per interest interval.
+      # 0.3 represents 0.3%.
+      rate: 0.3
+
+      # Interest interval expressed in nominal server ticks.
+      # Converted to real elapsed time for persistent scheduling.
+      # 72000 = 1 hour.
+      timer: 72000
+
+      # Minimum savings balance required to earn interest.
+      minimum-balance: 100.00
+
+      # Maximum savings balance used to calculate interest.
+      # -1 disables this limit.
+      maximum-eligible-balance: 100000.00
+
+      # Maximum interest earned per interval.
+      # -1 disables this limit.
+      maximum-interest-payment: 500.00
+
+      # Redirect earned savings interest toward outstanding
+      # checking account debt before crediting savings.
+      apply-interest-to-debt: true
+
+      # Prevent savings interest from being credited to savings
+      # if the player had debt at the start of the payout.
+      #
+      # If apply-interest-to-debt is also enabled, debt repayment
+      # takes priority, but any excess interest is forfeited.
+      disallow-with-debt: true
+
+# ==========================================================
+#                      Database Storage
+# ==========================================================
+
+Storage:
+
+  # Supported storage types:
+  #   SQLITE  - Local database file.
+  #   MYSQL   - Remote MySQL database.
+  #   MARIADB - Remote MariaDB database.
+  type: SQLITE
+
+  # Remote database settings.
+  # Ignored when using SQLite.
+  mysql:
+
+    url: "jdbc:mariadb://localhost:3306/customplugin?connectTimeout=5000&socketTimeout=10000"
+
+    username: "libreEconomy"
+    password: "libreEconomy"
+
+    pool-size: 4
+
+  # Reserved for future cached or nonfinancial data.
+  # Monetary transactions are persisted immediately.
+  autosave-interval: 30

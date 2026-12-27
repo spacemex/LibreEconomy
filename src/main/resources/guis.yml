@@ -1,0 +1,384 @@
+# ==========================================================
+#                       LibreEconomy
+#                  GUI Layout Configuration
+# ==========================================================
+#
+# Slots start at 0, not 1.
+# Inventory sizes must be multiples of 9 (9 through 54).
+# Each menu's button slots must be unique.
+# Filler items are optional.
+#
+# Optional item properties:
+#   lore
+#   permission
+#   custom-model-data
+#
+# Monetary amounts are expressed in major units.
+# Example: 100.00 = $100.00
+#
+# Color codes use &.
+# Placeholders are enclosed in braces.
+# ==========================================================
+
+# ==========================================================
+#                         Main Menu
+# ==========================================================
+
+main:
+  size: 45
+  title: "&8LibreEconomy | Banking"
+
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+  items:
+
+    wallet:
+      slot: 11
+      material: EMERALD
+      name: "&aWallet"
+      lore:
+        - "&7Balance: &a{wallet}"
+        - "&8Available spending funds"
+      action: NONE
+
+    checking:
+      slot: 13
+      material: GOLD_INGOT
+      name: "&6Checking"
+      lore:
+        - "&7Balance: &e{checking}"
+        - "&7Outstanding debt: &c{debt}"
+        - ""
+        - "&eClick to manage"
+      action: CHECKING
+
+    savings:
+      slot: 15
+      material: DIAMOND
+      name: "&bSavings"
+      lore:
+        - "&7Balance: &b{savings}"
+        - ""
+        - "&eClick to manage"
+      action: SAVINGS
+
+    history:
+      slot: 29
+      material: PAPER
+      name: "&eTransaction History"
+      lore:
+        - "&7View your latest 100 transactions."
+      action: HISTORY
+
+    settings:
+      slot: 31
+      material: BOOK
+      name: "&ePayment Settings"
+      lore:
+        - "&7Manage incoming payments."
+      permission: libre-economy.command.pay.preferences
+      action: SETTINGS
+
+    refresh:
+      slot: 33
+      material: CLOCK
+      name: "&aRefresh"
+      action: REFRESH
+
+    close:
+      slot: 40
+      material: BARRIER
+      name: "&cClose"
+      action: CLOSE
+
+# ==========================================================
+#                   Account Management
+# ==========================================================
+
+account:
+  size: 36
+  title: "&8Bank | {account}"
+
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+  items:
+
+    summary:
+      slot: 4
+      material: GOLD_INGOT
+      name: "&6{account} Account"
+      lore:
+        - "&7Balance: &a{balance}"
+        - "&7Wallet: &a{wallet}"
+        - "&7Debt: &c{debt}"
+      action: NONE
+
+    deposit:
+      slot: 11
+      material: LIME_DYE
+      name: "&aDeposit"
+      lore:
+        - "&7Move wallet funds into this account."
+      action: DEPOSIT
+
+    withdraw:
+      slot: 13
+      material: RED_DYE
+      name: "&cWithdraw"
+      lore:
+        - "&7Move funds from this account into your wallet."
+        - "&7Checking withdrawals may incur overdraft fees."
+      action: WITHDRAW
+
+    transfer:
+      slot: 15
+      material: CHEST
+      name: "&eTransfer to other bank account"
+      lore:
+        - "&7Move funds between checking and savings."
+        - "&7Checking transfers may incur overdraft fees."
+      action: OTHER_BANK
+
+    back:
+      slot: 27
+      material: ARROW
+      name: "&eBack"
+      action: MAIN
+
+    close:
+      slot: 35
+      material: BARRIER
+      name: "&cClose"
+      action: CLOSE
+
+# ==========================================================
+#                     Amount Selection
+# ==========================================================
+
+amount:
+  size: 36
+  title: "&8Bank | Choose Amount"
+
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+  items:
+
+    summary:
+      slot: 4
+      material: PAPER
+      name: "&e{source} &7-> &e{destination}"
+      lore:
+        - "&7Wallet: &a{wallet}"
+        - "&7Checking: &e{checking}"
+        - "&7Savings: &b{savings}"
+        - "&7Debt: &c{debt}"
+        - "&8Checking debits may incur fees."
+      action: NONE
+
+    small:
+      slot: 10
+      material: GOLD_NUGGET
+      name: "&a{amount}"
+      lore:
+        - "&7Click to transfer immediately."
+      action: AMOUNT
+      amount: 10.00
+
+    medium:
+      slot: 11
+      material: GOLD_INGOT
+      name: "&a{amount}"
+      lore:
+        - "&7Click to transfer immediately."
+      action: AMOUNT
+      amount: 50.00
+
+    large:
+      slot: 12
+      material: GOLD_BLOCK
+      name: "&a{amount}"
+      lore:
+        - "&7Click to transfer immediately."
+      action: AMOUNT
+      amount: 100.00
+
+    extra-large:
+      slot: 14
+      material: EMERALD
+      name: "&a{amount}"
+      lore:
+        - "&7Click to transfer immediately."
+      action: AMOUNT
+      amount: 500.00
+
+    maximum-preset:
+      slot: 15
+      material: EMERALD_BLOCK
+      name: "&a{amount}"
+      lore:
+        - "&7Click to transfer immediately."
+      action: AMOUNT
+      amount: 1000.00
+
+    custom:
+      slot: 16
+      material: NAME_TAG
+      name: "&eCustom Amount"
+      lore:
+        - "&7Enter an exact amount using a command."
+      action: CUSTOM
+
+    back:
+      slot: 27
+      material: ARROW
+      name: "&eBack"
+      action: BACK
+
+    close:
+      slot: 35
+      material: BARRIER
+      name: "&cClose"
+      action: CLOSE
+
+# ==========================================================
+#                    Transaction History
+# ==========================================================
+
+history:
+  size: 54
+  title: "&8Bank | Transaction History"
+
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+  # The history snapshot contains at most 100 transactions.
+  # These slots determine how many entries appear per page.
+
+  entry-slots:
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+
+  # Template used to render individual transactions.
+
+  entry:
+    material: PAPER
+    name: "&e{type} &8| &a{amount}"
+    lore:
+      - "&7Date: {date}"
+      - "&7Source: {source-change}"
+      - "&7Destination: {destination-change}"
+
+  items:
+
+    previous:
+      slot: 45
+      material: ARROW
+      name: "&ePrevious Page"
+      action: PREVIOUS
+
+    page:
+      slot: 48
+      material: BOOK
+      name: "&7Page &e{page}/{pages}"
+      action: NONE
+
+    back:
+      slot: 49
+      material: COMPASS
+      name: "&eMain Menu"
+      action: MAIN
+
+    close:
+      slot: 50
+      material: BARRIER
+      name: "&cClose"
+      action: CLOSE
+
+    next:
+      slot: 53
+      material: ARROW
+      name: "&eNext Page"
+      action: NEXT
+
+# ==========================================================
+#                     Payment Settings
+# ==========================================================
+
+settings:
+  size: 27
+  title: "&8Bank | Payment Settings"
+
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: " "
+
+  items:
+
+    toggle:
+      slot: 11
+      material: LEVER
+      name: "&eIncoming Payments"
+      lore:
+        - "&7Status: {accepting}"
+        - "&eClick to toggle"
+      action: TOGGLE
+
+    ignored:
+      slot: 13
+      material: BOOK
+      name: "&eIgnored Players"
+      lore:
+        - "&7Count: &e{ignored-count}"
+        - "&7Enforcement: {ignore-enforcement}"
+        - ""
+        - "&7Manage using /pay ignore and /pay unignore"
+      action: NONE
+
+    source:
+      slot: 15
+      material: GOLD_INGOT
+      name: "&ePayment Account"
+      lore:
+        - "&7Current account: &a{source}"
+        - ""
+        - "&eClick to cycle available accounts"
+        - "&8Subject to server payment settings."
+      action: CHANGE_SOURCE
+
+    back:
+      slot: 18
+      material: ARROW
+      name: "&eBack"
+      action: MAIN
+
+    close:
+      slot: 26
+      material: BARRIER
+      name: "&cClose"
+      action: CLOSE
