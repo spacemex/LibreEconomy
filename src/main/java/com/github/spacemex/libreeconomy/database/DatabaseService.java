@@ -99,29 +99,29 @@ public final class DatabaseService implements AutoCloseable {
     /**
      * Executes a database task synchronously using a pooled connection.
      *
-     * <p>The connection is automatically released when execution
-     * completes, including when the task throws an exception.</p>
-     *
-     * <p>This method does not establish an explicit transaction boundary.
-     * Use {@link #transaction(Task, Predicate)} when multiple operations
-     * must commit or roll back together.</p>
+     * <p>New synchronous operations are rejected after database
+     * shutdown begins.</p>
      *
      * @param task the database operation
      * @param <T>  the result type
      * @return the operation result
-     * @throws SQLException if the database operation fails
+     * @throws SQLException if the database is shutting down
+     *                      or the operation fails
      */
     public <T> T execute(Task<T> task) throws SQLException {
-        try (var connection = dataSource.getConnection()) {
-            return task.execute(connection);
+        if (isClosed()) {
+            throw new SQLException("Database service is shutting down or closed.");
         }
+
+        return executeTask(task);
     }
 
     /**
      * Submits a database task to the dedicated database executor.
      *
-     * <p>SQL failures complete the returned future exceptionally,
-     * with the original exception retained as the cause.</p>
+     * <p>Execution failures, rejected submissions, and operations
+     * abandoned during executor shutdown complete the returned
+     * future exceptionally.</p>
      *
      * <p>Completion callbacks are not guaranteed to execute on
      * the Minecraft server thread.</p>
@@ -129,35 +129,39 @@ public final class DatabaseService implements AutoCloseable {
      * @param task the database operation
      * @param <T>  the result type
      * @return a future containing the operation result
-     * @throws RejectedExecutionException if the executor rejects submission
      */
     public <T> CompletableFuture<T> executeAsync(Task<T> task) {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                return execute(task);
-            } catch (SQLException e) {
-                throw new CompletionException(e);
-            }
-        }, executor);
+        var operation = new DatabaseOperation<>(task);
+
+        try {
+            executor.execute(operation);
+        } catch (RejectedExecutionException e) {
+            operation.reject(e);
+        }
+
+        return operation.future;
     }
 
     /**
-     * Determines whether the underlying connection pool is closed.
+     * Determines whether the database service is unavailable
+     * for new operations.
      *
-     * @return true if the data source has been closed
+     * @return true if executor shutdown has begun or the
+     *         underlying connection pool is closed
      */
     public boolean isClosed() {
-        return dataSource.isClosed();
+        return executor.isShutdown() || dataSource.isClosed();
     }
 
     /**
      * Shuts down the database executor and closes the connection pool.
      *
-     * <p>Allows queued and running tasks up to 15 seconds to complete
-     * before requesting immediate executor shutdown.</p>
+     * <p>Allows queued and running operations up to fifteen seconds
+     * to complete before requesting immediate executor shutdown.</p>
      *
-     * <p>If shutdown is interrupted, the executor is interrupted and
-     * the calling thread's interrupted status is restored.</p>
+     * <p>Operations abandoned before execution are completed
+     * exceptionally. Running operations remain responsible for
+     * reporting their actual execution outcome.</p>
      *
      * <p>The connection pool is closed regardless of the executor's
      * termination outcome.</p>
@@ -168,16 +172,24 @@ public final class DatabaseService implements AutoCloseable {
     public void close() throws Exception {
         executor.shutdown();
 
+        boolean interrupted = false;
+
         try {
             if (!executor.awaitTermination(15, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
+                stopExecutorNow();
             }
         } catch (InterruptedException e) {
-            executor.shutdownNow();
+            interrupted = true;
 
-            Thread.currentThread().interrupt();
+            stopExecutorNow();
         } finally {
-            dataSource.close();
+            try {
+                dataSource.close();
+            } finally {
+                if (interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         }
     }
 
@@ -206,15 +218,37 @@ public final class DatabaseService implements AutoCloseable {
      * <p>The operation uses the same commit and rollback rules as
      * the synchronous transaction method.</p>
      *
+     * <p>Execution failures and rejected submissions complete
+     * the returned future exceptionally.</p>
+     *
      * @param task         the transactional operation
      * @param shouldCommit predicate determining whether to commit
      * @param <T>          the result type
      * @return a future containing the transaction result
-     * @throws RejectedExecutionException if the executor rejects submission
      * @see #transaction(Task, Predicate)
      */
     public <T> CompletableFuture<T> transactionAsync(Task<T> task, Predicate<? super T> shouldCommit) {
         return executeAsync(connection -> runTransaction(connection, task, shouldCommit));
+    }
+
+    /**
+     * Requests immediate executor shutdown and rejects operations
+     * that have not started executing.
+     *
+     * <p>Running operations retain responsibility for completing
+     * their own futures because their transaction outcomes
+     * may not yet be known.</p>
+     */
+    private void stopExecutorNow() {
+        var abandoned = executor.shutdownNow();
+
+        for (Runnable runnable : abandoned) {
+            if (runnable instanceof DatabaseOperation<?> operation) {
+                operation.reject(new RejectedExecutionException(
+                        "Database operation abandoned during shutdown."
+                ));
+            }
+        }
     }
 
     /**
@@ -251,6 +285,64 @@ public final class DatabaseService implements AutoCloseable {
             }
 
             throw e;
+        }
+    }
+
+    /**
+     * Associates a queued database operation with its completion future.
+     *
+     * <p>Allows operations removed from the executor during shutdown
+     * to be completed exceptionally without executing their SQL tasks.</p>
+     *
+     * @param <T> the operation result type
+     */
+    private final class DatabaseOperation<T> implements Runnable {
+
+        private final Task<T> task;
+        private final CompletableFuture<T> future;
+
+        private DatabaseOperation(Task<T> task) {
+            this.task = task;
+            this.future = new CompletableFuture<>();
+        }
+
+        @Override
+        public void run() {
+            if (future.isDone()) {
+                return;
+            }
+
+            try {
+                future.complete(executeTask(task));
+            } catch (Throwable error) {
+                future.completeExceptionally(error);
+            }
+        }
+
+        /**
+         * Completes an operation exceptionally when it cannot be executed.
+         *
+         * @param error the reason execution was rejected
+         */
+        private void reject(Throwable error) {
+            future.completeExceptionally(error);
+        }
+    }
+
+    /**
+     * Executes a database operation using a pooled connection.
+     *
+     * <p>Previously accepted asynchronous operations may continue
+     * using this method during graceful executor shutdown.</p>
+     *
+     * @param task the database operation
+     * @param <T>  the result type
+     * @return the operation result
+     * @throws SQLException if the database operation fails
+     */
+    private <T> T executeTask(Task<T> task) throws SQLException {
+        try (var connection = dataSource.getConnection()) {
+            return task.execute(connection);
         }
     }
 }

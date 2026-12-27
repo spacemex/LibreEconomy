@@ -127,50 +127,58 @@ public final class LibreEconomy extends JavaPlugin {
     /**
      * Shuts down LibreEconomy and releases its resources.
      *
-     * <p>Closes graphical menus and stops scheduled interest
-     * processing before removing optional integrations.</p>
+     * <p>Individual component cleanup failures are logged without
+     * preventing subsequent ordinary cleanup operations.</p>
      *
-     * <p>Unregisters the plugin's services and closes the database
-     * connection pool and asynchronous executor.</p>
-     *
-     * <p>Resources that were not initialized are skipped where
-     * applicable, allowing cleanup following partial initialization.</p>
-     *
-     * <p>Already submitted database operations are handled according
-     * to the database service's shutdown behavior.</p>
+     * <p>Database cleanup is attempted even when an earlier
+     * shutdown operation fails.</p>
      */
     @Override
     public void onDisable() {
-        if (bankGui != null) {
-            bankGui.close();
-        }
-
-        if (interestService != null) {
-            interestService.close();
-        }
-
         try {
-            placeholderCleanup.run();
-        } catch (RuntimeException | LinkageError e) {
-            getLogger().log(Level.WARNING, "Failed to unregister PlaceholderAPI expansion.", e);
+            if (bankGui != null) {
+                try {
+                    bankGui.close();
+                } catch (RuntimeException | LinkageError e) {
+                    getLogger().log(Level.WARNING, "Failed to close banking GUI.", e);
+                }
+            }
+
+            if (interestService != null) {
+                try {
+                    interestService.close();
+                } catch (RuntimeException | LinkageError e) {
+                    getLogger().log(Level.WARNING, "Failed to stop interest service.", e);
+                }
+            }
+
+            try {
+                placeholderCleanup.run();
+            } catch (RuntimeException | LinkageError e) {
+                getLogger().log(Level.WARNING, "Failed to unregister PlaceholderAPI expansion.", e);
+            } finally {
+                placeholderCleanup = () -> {};
+            }
+
+            try {
+                vaultCleanup.run();
+            } catch (RuntimeException | LinkageError e) {
+                getLogger().log(Level.WARNING, "Failed to unregister Vault bridge.", e);
+            } finally {
+                vaultCleanup = () -> {};
+            }
+
+            try {
+                getServer().getServicesManager().unregisterAll(this);
+            } catch (RuntimeException | LinkageError e) {
+                getLogger().log(Level.WARNING, "Failed to unregister native services.", e);
+            }
         } finally {
-            placeholderCleanup = () -> {};
-        }
-
-        try {
-            vaultCleanup.run();
-        } catch (RuntimeException | LinkageError e) {
-            getLogger().log(Level.WARNING, "Failed to unregister Vault bridge", e);
-        } finally {
-            vaultCleanup = () -> {};
-
-            getServer().getServicesManager().unregisterAll(this);
-
             if (databaseService != null) {
                 try {
                     databaseService.close();
                 } catch (Exception e) {
-                    getLogger().log(Level.SEVERE, "Failed to close database", e);
+                    getLogger().log(Level.SEVERE, "Failed to close database.", e);
                 }
             }
         }
