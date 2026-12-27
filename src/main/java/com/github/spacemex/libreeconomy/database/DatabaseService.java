@@ -81,6 +81,7 @@ public final class DatabaseService implements AutoCloseable {
             hikari.setPassword(config.password());
             hikari.setMaximumPoolSize(config.poolSize());
             hikari.setMinimumIdle(1);
+            hikari.setTransactionIsolation("TRANSACTION_REPEATABLE_READ");
         }
 
         this.dataSource = new HikariDataSource(hikari);

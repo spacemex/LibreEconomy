@@ -112,3 +112,6 @@ All notable changes to LibreEconomy will be documented in this file.
 - Fixed administrative debt forgiveness overflow.
 - Fixed monetary overflow when displaying extreme checking debt.
 - Standardized debt formatting across administrative commands and banking menus.
+- Improved recovery from unexpected interest processing failures.
+- Improved isolation of offline interest permission provider failures.
+- Explicitly configured transaction isolation for remote databases.

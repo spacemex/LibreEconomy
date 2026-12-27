@@ -115,6 +115,7 @@ public final class InterestService implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
+        running = false;
 
         if (task != null) {
             task.cancel();
@@ -158,17 +159,23 @@ public final class InterestService implements AutoCloseable {
             return;
         }
 
-        repository.findDueInterestAccountsAsync(cursor, policy.intervalSeconds(), PAGE_SIZE).whenComplete((players, error) -> runOnMainThread(() -> {
-            if (error != null) {
-                logFailure(error);
+        try {
+            repository.findDueInterestAccountsAsync(cursor, policy.intervalSeconds(), PAGE_SIZE).whenComplete((players, error) -> runOnMainThread(() -> {
+                if (error != null) {
+                    running = false;
 
-                running = false;
+                    logFailure(error);
 
-                return;
-            }
+                    return;
+                }
 
-            processPlayers(players);
-        }));
+                processPlayers(players);
+            }));
+        } catch (RuntimeException | LinkageError e) {
+            running = false;
+
+            logFailure(e);
+        }
     }
 
     /**
@@ -206,7 +213,7 @@ public final class InterestService implements AutoCloseable {
 
                 operations.add(repository.applyInterestAsync(playerId, policy));
 
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {
                 plugin.getLogger().log(Level.WARNING, "Failed to process interest eligibility for " + playerId, e);
             }
         }
@@ -274,8 +281,16 @@ public final class InterestService implements AutoCloseable {
     private void runOnMainThread(Runnable runnable) {
         try {
             scheduler.runTask(plugin, () -> {
-                if (!closed) {
+                if (closed) {
+                    return;
+                }
+
+                try {
                     runnable.run();
+                } catch (RuntimeException | LinkageError e) {
+                    running = false;
+
+                    logFailure(e);
                 }
             });
         } catch (IllegalPluginAccessException ignored) {}
